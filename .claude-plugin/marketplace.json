@@ -34,6 +34,21 @@
         "conformance",
         "inclusive-design"
       ]
+    },
+    {
+      "name": "voiceover-testing",
+      "displayName": "VoiceOver Testing",
+      "source": {
+        "source": "github",
+        "repo": "AccessLint/voiceover-agent-skills",
+        "ref": "v0.1.2"
+      },
+      "description": "Run task-based accessibility tests with VoiceOver in a local macOS desktop session.",
+      "version": "0.1.2",
+      "author": {
+        "name": "AccessLint",
+        "url": "https://accesslint.com"
+      }
     }
   ]
 }

@@ -46,9 +46,16 @@ claude plugin install accesslint@accesslint
 
 Adds the skills and the bundled MCP server together, and namespaces the skills as `accesslint:accessibility-scan` and so on.
 
-### Codex (VoiceOver Testing)
+### VoiceOver Testing
 
-Install [VoiceOver Testing](https://github.com/AccessLint/voiceover-agent-skills) from the AccessLint marketplace to test user journeys with VoiceOver on macOS.
+Install [VoiceOver Testing](https://github.com/AccessLint/voiceover-agent-skills) from the same AccessLint marketplace to test user journeys with VoiceOver on macOS.
+
+```sh
+claude plugin marketplace add AccessLint/skills
+claude plugin install voiceover-testing@accesslint
+```
+
+For Codex, run:
 
 ```sh
 codex plugin marketplace add AccessLint/skills
