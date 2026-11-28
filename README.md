@@ -138,6 +138,7 @@ The engine catches what is mechanically detectable. Content clarity, announcemen
 - [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/)
 - [`@accesslint/mcp` on npm](https://www.npmjs.com/package/@accesslint/mcp)
 - [AccessLint hosted MCP connector](https://mcp.accesslint.com/mcp) — flows, runs and violations for a deployed site
+- [VoiceOver Testing](https://github.com/AccessLint/voiceover-testing), a Codex plugin for testing user journeys with VoiceOver on macOS
 
 ## License
 
