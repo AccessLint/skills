@@ -46,6 +46,15 @@ claude plugin install accesslint@accesslint
 
 Adds the skills and the bundled MCP server together, and namespaces the skills as `accesslint:accessibility-scan` and so on.
 
+### Codex (VoiceOver Testing)
+
+Install [VoiceOver Testing](https://github.com/AccessLint/voiceover-agent-skills) from the AccessLint marketplace to test user journeys with VoiceOver on macOS.
+
+```sh
+codex plugin marketplace add AccessLint/skills
+codex plugin add voiceover-testing@accesslint
+```
+
 ### MCP server on its own
 
 ```json
@@ -138,7 +147,6 @@ The engine catches what is mechanically detectable. Content clarity, announcemen
 - [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/)
 - [`@accesslint/mcp` on npm](https://www.npmjs.com/package/@accesslint/mcp)
 - [AccessLint hosted MCP connector](https://mcp.accesslint.com/mcp) — flows, runs and violations for a deployed site
-- [VoiceOver Testing](https://github.com/AccessLint/voiceover-agent-skills), a Codex plugin for testing user journeys with VoiceOver on macOS
 
 ## License
 
