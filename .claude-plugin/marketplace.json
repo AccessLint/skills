@@ -41,10 +41,10 @@
       "source": {
         "source": "github",
         "repo": "AccessLint/voiceover-agent-skills",
-        "ref": "v0.1.4"
+        "ref": "v0.1.5"
       },
       "description": "Run task-based accessibility tests with VoiceOver in a local macOS desktop session.",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "author": {
         "name": "AccessLint",
         "url": "https://accesslint.com"
