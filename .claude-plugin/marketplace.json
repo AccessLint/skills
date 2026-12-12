@@ -49,6 +49,17 @@
         "name": "AccessLint",
         "url": "https://accesslint.com"
       }
+    },
+    {
+      "name": "voiceover-tart",
+      "displayName": "VoiceOver in Tart",
+      "source": "./plugins/voiceover-tart",
+      "description": "Read and move the VoiceOver cursor in Safari on a dedicated local Tart VM using AccessLint’s stdio worker.",
+      "version": "0.1.0",
+      "author": {
+        "name": "AccessLint",
+        "url": "https://accesslint.com"
+      }
     }
   ]
 }

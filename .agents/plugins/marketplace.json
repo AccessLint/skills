@@ -32,6 +32,22 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Developer Tools"
+    },
+    {
+      "name": "voiceover-tart",
+      "interface": {
+        "displayName": "VoiceOver in Tart",
+        "developerName": "AccessLint"
+      },
+      "source": {
+        "source": "local",
+        "path": "./plugins/voiceover-tart"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
     }
   ]
 }

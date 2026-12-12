@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "voiceover-tart": {
+      "type": "stdio",
+      "command": "/opt/homebrew/bin/voiceover-vm",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}
