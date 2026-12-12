@@ -66,11 +66,19 @@ codex plugin add voiceover-testing@accesslint
 
 [VoiceOver Lab](plugins/voiceover-lab/README.md) tests websites with VoiceOver in Safari inside a local macOS VM. It requires Homebrew and an Apple silicon Mac that supports a macOS 27 guest.
 
-After adding the AccessLint marketplace, install the plugin with `codex plugin add voiceover-lab@accesslint` or `claude plugin install voiceover-lab@accesslint`. Start a new local chat and ask the agent to get started.
+#### Prerequisites
 
-> Set up VoiceOver Lab on this Mac and verify VoiceOver in Safari.
+Run these commands one at a time in Terminal on your Mac. [Grant permissions inside the VM](https://github.com/AccessLint/screenreaders/blob/main/packages/voiceover-mcp/README.md#grant-permissions-in-the-vm) when prompted.
 
-Approve the requested permissions inside the VM. Then give the agent the URL to test each time you open a session.
+```sh
+brew tap openai/tools
+brew install openai/tools/softnet openai/tools/tart
+brew install accesslint/tap/voiceover-vm
+voiceover-vm setup
+voiceover-vm doctor
+```
+
+Once `voiceover-vm doctor` passes, [add the AccessLint marketplace](plugins/voiceover-lab/README.md#install-from-the-accesslint-marketplace) and install the plugin with `codex plugin add voiceover-lab@accesslint` or `claude plugin install voiceover-lab@accesslint`. Start a new local chat and give the agent the URL to test.
 
 ### MCP server on its own
 

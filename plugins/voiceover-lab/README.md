@@ -2,7 +2,25 @@
 
 Test a website in Safari with the real VoiceOver cursor. VoiceOver Lab runs Safari and VoiceOver in a dedicated local macOS VM and reports what VoiceOver announces as you move through the page.
 
+## Prerequisites
+
 You need an Apple silicon Mac that supports a macOS 27 guest, [Homebrew](https://brew.sh/), and a local Codex or Claude Code session. Local testing works without Xcode, an AccessLint account, or a tunnel.
+
+Run these commands one at a time in Terminal on your Mac. Add the OpenAI tap first so Homebrew can find Tart and Softnet. Using the full formula names [limits trust to those packages](https://docs.brew.sh/Tap-Trust#installing-from-a-tap). You can leave unrelated taps alone.
+
+```sh
+brew tap openai/tools
+brew install openai/tools/softnet openai/tools/tart
+brew install accesslint/tap/voiceover-vm
+voiceover-vm setup
+voiceover-vm doctor
+```
+
+Setup downloads a macOS image and prepares a reusable Tart template. Keep accounts, personal files and credentials out of the template. Each working clone copies its contents.
+
+When the VM opens, complete the [guest approvals](https://github.com/AccessLint/screenreaders/blob/main/packages/voiceover-mcp/README.md#grant-permissions-in-the-vm). Allow **AccessLint VoiceOver Observer** to control VoiceOver, grant it Accessibility access and enable AppleScript control in VoiceOver Utility if requested. Use the guest password inside the VM. Never enter your Mac’s login password there.
+
+If setup times out, rerun `voiceover-vm setup` to resume. Run `voiceover-vm doctor` after setup finishes to verify the working VM.
 
 ## Install from the AccessLint marketplace
 
@@ -24,17 +42,13 @@ claude plugin install voiceover-lab@accesslint
 
 If you already added the marketplace, refresh it before installation with `codex plugin marketplace upgrade accesslint` or `claude plugin marketplace update accesslint`.
 
-## Run setup
+## Guided setup
 
-Choose setup after installation or start a new local chat and ask the agent to run the [setup skill](skills/setup/SKILL.md).
+If you need help finishing setup, choose the [setup skill](skills/setup/SKILL.md) after installation or ask in a new local chat.
 
 > Set up VoiceOver Lab on this Mac and verify VoiceOver in Safari.
 
-Setup installs missing tools, downloads a macOS image and prepares a reusable Tart template. Keep accounts, personal files and credentials out of the template. Each working clone copies its contents.
-
-When the VM opens, complete the [guest approvals](https://github.com/AccessLint/screenreaders/blob/main/packages/voiceover-mcp/README.md#grant-permissions-in-the-vm). Allow **AccessLint VoiceOver Observer** to control VoiceOver, grant it Accessibility access and enable AppleScript control in VoiceOver Utility if requested. Use the guest password inside the VM. Never enter your Mac’s login password there.
-
-If your agent cannot run an interactive terminal, follow the [manual setup instructions](https://github.com/AccessLint/screenreaders/blob/main/packages/voiceover-mcp/README.md#install-tart-and-the-host-cli) on the Mac. Rerun `voiceover-vm setup` to resume after a timeout. Once `voiceover-vm doctor` passes, reconnect the plugin or start a new chat if the MCP tools were unavailable during setup.
+If the MCP tools were unavailable during setup, reconnect the plugin or start a new chat once `voiceover-vm doctor` passes.
 
 ## Test a page
 
