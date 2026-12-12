@@ -64,7 +64,7 @@ codex plugin add voiceover-testing@accesslint
 
 ### VoiceOver in Tart
 
-[VoiceOver in Tart](plugins/voiceover-tart/README.md) runs Safari and VoiceOver in a dedicated local macOS VM on Apple silicon. Prepare a template and configure an exact test URL with `voiceover-vm` before installing. The plugin connects over stdio without Rails enrollment or a tunnel.
+[VoiceOver in Tart](plugins/voiceover-tart/README.md) runs Safari and VoiceOver in a dedicated local macOS VM on Apple silicon. Prepare a template once with `voiceover-vm setup`. Give the agent the URL to open with each request. The plugin connects over stdio without Rails enrollment or a tunnel.
 
 Once the marketplace is registered, use `codex plugin add voiceover-tart@accesslint` or `claude plugin install voiceover-tart@accesslint`.
 

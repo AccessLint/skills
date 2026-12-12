@@ -1,6 +1,6 @@
 {
   "name": "voiceover-tart",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read and move the VoiceOver cursor in Safari on a dedicated local Tart VM using AccessLint’s stdio worker.",
   "author": {
     "name": "AccessLint",
@@ -21,11 +21,11 @@
     "displayName": "VoiceOver in Tart",
     "developerName": "AccessLint",
     "shortDescription": "Test Safari with VoiceOver",
-    "longDescription": "Inspect the configured page with the real VoiceOver cursor in a local macOS VM. Requires an Apple silicon Mac and a configured voiceover-vm installation.",
+    "longDescription": "Give VoiceOver an HTTP or HTTPS URL to inspect in Safari. Run a different page in each session on an Apple silicon Mac with a local Tart VM.",
     "category": "Developer Tools",
     "capabilities": [
       "Interactive"
     ],
-    "defaultPrompt": "Read my configured test page with VoiceOver in Tart. Move forward twice, report the announcements, and close the session."
+    "defaultPrompt": "Ask me for a URL, then read it with VoiceOver in Tart. Move forward twice, report the announcements, and close the session."
   }
 }

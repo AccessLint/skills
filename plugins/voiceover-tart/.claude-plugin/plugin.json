@@ -1,6 +1,6 @@
 {
   "name": "voiceover-tart",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read and move the VoiceOver cursor in Safari on a dedicated local Tart VM using AccessLint’s stdio worker.",
   "author": {
     "name": "AccessLint",
