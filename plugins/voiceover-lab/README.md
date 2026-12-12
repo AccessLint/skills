@@ -1,25 +1,25 @@
-# Screen Reader Lab
+# VoiceOver Lab
 
-Test a website in Safari with the real VoiceOver cursor. Screen Reader Lab runs Safari and VoiceOver in a dedicated local macOS VM and reports what VoiceOver announces as you move through the page.
+Test a website in Safari with the real VoiceOver cursor. VoiceOver Lab runs Safari and VoiceOver in a dedicated local macOS VM and reports what VoiceOver announces as you move through the page.
 
 You need an Apple silicon Mac that supports a macOS 27 guest, [Homebrew](https://brew.sh/), and a local Codex or Claude Code session. Local testing works without Xcode, an AccessLint account, or a tunnel.
 
 ## Install from the AccessLint marketplace
 
-Screen Reader Lab is available through the AccessLint marketplace. It hasn’t been published to the ChatGPT plugin directory.
+VoiceOver Lab is available through the AccessLint marketplace. It hasn’t been published to the ChatGPT plugin directory.
 
 **Codex**
 
 ```sh
 codex plugin marketplace add AccessLint/skills
-codex plugin add screen-reader-lab@accesslint
+codex plugin add voiceover-lab@accesslint
 ```
 
 **Claude Code**
 
 ```sh
 claude plugin marketplace add AccessLint/skills
-claude plugin install screen-reader-lab@accesslint
+claude plugin install voiceover-lab@accesslint
 ```
 
 If you already added the marketplace, refresh it before installation with `codex plugin marketplace upgrade accesslint` or `claude plugin marketplace update accesslint`.
@@ -28,7 +28,7 @@ If you already added the marketplace, refresh it before installation with `codex
 
 Choose setup after installation or start a new local chat and ask the agent to run the [setup skill](skills/setup/SKILL.md).
 
-> Set up Screen Reader Lab on this Mac and verify VoiceOver in Safari.
+> Set up VoiceOver Lab on this Mac and verify VoiceOver in Safari.
 
 Setup installs missing tools, downloads a macOS image and prepares a reusable Tart template. Keep accounts, personal files and credentials out of the template. Each working clone copies its contents.
 
@@ -38,7 +38,7 @@ If your agent cannot run an interactive terminal, follow the [manual setup instr
 
 ## Test a page
 
-> Use Screen Reader Lab to open https://example.com/ in Safari. Read the current item, move forward once, report both results and confirm cleanup.
+> Use VoiceOver Lab to open https://example.com/ in Safari. Read the current item, move forward once, report both results and confirm cleanup.
 
 The [VoiceOver skill](skills/voiceover/SKILL.md) uses `voiceover-vm mcp` over stdio. Give it an HTTP or HTTPS URL the guest can reach, without embedded credentials. Keep Safari in the foreground inside the VM. Wait for verified cleanup before testing another page.
 

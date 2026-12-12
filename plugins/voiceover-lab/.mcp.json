@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "screen-reader-lab": {
+    "voiceover-lab": {
       "type": "stdio",
       "command": "${CLAUDE_PLUGIN_ROOT}/scripts/voiceover-mcp"
     }

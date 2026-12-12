@@ -51,9 +51,9 @@
       }
     },
     {
-      "name": "screen-reader-lab",
-      "displayName": "Screen Reader Lab",
-      "source": "./plugins/screen-reader-lab",
+      "name": "voiceover-lab",
+      "displayName": "VoiceOver Lab",
+      "source": "./plugins/voiceover-lab",
       "description": "Set up a local macOS VM and test websites in Safari with VoiceOver on an Apple silicon Mac.",
       "version": "0.2.0",
       "author": {

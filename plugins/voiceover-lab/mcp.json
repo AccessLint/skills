@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
-    "screen-reader-lab": {
+    "voiceover-lab": {
       "type": "stdio",
       "command": "./scripts/voiceover-mcp"
     }

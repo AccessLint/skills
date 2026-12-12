@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up or resume Screen Reader Lab on an Apple silicon Mac, guide the user through VoiceOver permissions in the VM, and check the local MCP connection.
+description: Set up or resume VoiceOver Lab on an Apple silicon Mac, guide the user through VoiceOver permissions in the VM, and check the local MCP connection.
 ---
 
 Run setup on the user's Mac. It works before the plugin's MCP tools are available. Never enroll the Mac in a hosted service or change permissions on the host.
@@ -33,6 +33,6 @@ Run `voiceover-vm doctor`. It starts the working clone and checks the worker and
 
 If the plugin's tools are unavailable, reconnect the plugin or start a new local chat. For a startup timeout, run `voiceover-vm start` first. Provide the test prompt below if a new chat is needed.
 
-> Use Screen Reader Lab to open https://example.com/ in Safari. Read the current item, move forward once, report both results and confirm cleanup.
+> Use VoiceOver Lab to open https://example.com/ in Safari. Read the current item, move forward once, report both results and confirm cleanup.
 
 Use the [VoiceOver skill](../voiceover/SKILL.md) for this check, using the user's requested test URL when supplied. Report VM readiness, observed speech and cleanup separately. Never claim a successful browser check without the tool results.
