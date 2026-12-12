@@ -9,7 +9,7 @@ Run setup on the user's Mac. It works before the plugin's MCP tools are availabl
 
 1. Check `uname -sm` for `Darwin arm64`. If the chat runs in the cloud or the Mac cannot run a macOS 27 guest, stop and explain how to start a local chat on a supported Mac. Include `/opt/homebrew/bin` in the shell’s PATH before checking for Homebrew. If it is missing, point the user to [Homebrew](https://brew.sh/) and resume after installation.
 2. Explain that first setup downloads a macOS image and keeps a private template and working clone on disk. Keep personal files, accounts and credentials out of the template. Every clone copies its guest account.
-3. Check for `softnet`, `tart` and `voiceover-vm`. Install only missing packages from the command below. Check `brew list --versions voiceover-vm`. If the version is below 0.5.0, run `brew update` and `brew upgrade accesslint/tap/voiceover-vm`.
+3. Check for `softnet`, `tart` and `voiceover-vm`. Install only missing packages from the command below. Check `brew list --versions voiceover-vm`. If the version is below 0.5.2, run `brew update` and `brew upgrade accesslint/tap/voiceover-vm`.
 
 ```sh
 brew install openai/tools/softnet openai/tools/tart accesslint/tap/voiceover-vm
@@ -30,6 +30,8 @@ Setup checks the cursor and shuts down the template. On timeout, rerun the same 
 ## Verify the working VM
 
 Run `voiceover-vm doctor`. It starts the working clone and checks the worker and permissions. If prompted, let the user grant access in the clone and retry. Report any remaining error. A successful doctor check alone does not verify Safari speech.
+
+If doctor or MCP reports that Safari is already open, ask the user to quit Safari with Command-Q inside `accesslint-voiceover-local` and rerun doctor. After verified cleanup, `voiceover-vm stop` prevents Safari from reopening at the next login. Never remove a desktop lock or reset the clone to bypass an error.
 
 If the plugin's tools are unavailable, reconnect the plugin or start a new local chat. For a startup timeout, run `voiceover-vm start` first. Provide the test prompt below if a new chat is needed.
 
