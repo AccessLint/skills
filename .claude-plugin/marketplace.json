@@ -51,11 +51,11 @@
       }
     },
     {
-      "name": "voiceover-tart",
-      "displayName": "VoiceOver in Tart",
-      "source": "./plugins/voiceover-tart",
-      "description": "Read and move the VoiceOver cursor in Safari on a dedicated local Tart VM using AccessLint’s stdio worker.",
-      "version": "0.1.0",
+      "name": "screen-reader-lab",
+      "displayName": "Screen Reader Lab",
+      "source": "./plugins/screen-reader-lab",
+      "description": "Set up a local macOS VM and test websites in Safari with VoiceOver on an Apple silicon Mac.",
+      "version": "0.2.0",
       "author": {
         "name": "AccessLint",
         "url": "https://accesslint.com"

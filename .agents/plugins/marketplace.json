@@ -34,14 +34,14 @@
       "category": "Developer Tools"
     },
     {
-      "name": "voiceover-tart",
+      "name": "screen-reader-lab",
       "interface": {
-        "displayName": "VoiceOver in Tart",
+        "displayName": "Screen Reader Lab",
         "developerName": "AccessLint"
       },
       "source": {
         "source": "local",
-        "path": "./plugins/voiceover-tart"
+        "path": "./plugins/screen-reader-lab"
       },
       "policy": {
         "installation": "AVAILABLE",

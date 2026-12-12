@@ -1,12 +1,9 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
-    "voiceover-tart": {
+    "screen-reader-lab": {
       "type": "stdio",
-      "command": "/opt/homebrew/bin/voiceover-vm",
-      "args": [
-        "mcp"
-      ]
+      "command": "./scripts/voiceover-mcp"
     }
   }
 }

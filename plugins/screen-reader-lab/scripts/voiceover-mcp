@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+export PATH="$PATH:/opt/homebrew/bin"
+
+if ! command -v voiceover-vm >/dev/null; then
+  echo "Run Screen Reader Lab setup on your Mac, then reconnect." >&2
+  exit 1
+fi
+
+exec voiceover-vm mcp
