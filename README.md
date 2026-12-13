@@ -68,7 +68,9 @@ codex plugin add voiceover-testing@accesslint
 
 #### Prerequisites
 
-Run these commands one at a time in Terminal on your Mac. [Grant permissions inside the VM](https://github.com/AccessLint/screenreaders/blob/main/packages/voiceover-mcp/README.md#grant-permissions-in-the-vm) when prompted.
+If you already have `accesslint-voiceover-local`, use `voiceover-vm` 0.6.1 or later and run `voiceover-vm doctor` to reuse it without a template.
+
+For a first installation, run these commands one at a time in Terminal on your Mac. [Grant permissions inside the VM](https://github.com/AccessLint/screenreaders/blob/main/packages/voiceover-mcp/README.md#grant-permissions-in-the-vm) when prompted.
 
 ```sh
 brew tap openai/tools

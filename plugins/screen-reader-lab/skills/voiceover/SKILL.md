@@ -3,7 +3,7 @@ name: voiceover
 description: Use Screen Reader Lab to navigate a requested Safari page, activate web controls and enter test text inside a local macOS VM and report the results.
 ---
 
-Use this plugin's local session tools. Keep Safari in the foreground inside the VM. Never switch to a hosted connector or the host desktop if the local worker is unavailable. Offer [setup](../setup/SKILL.md) if it needs preparation.
+Keep Safari in the foreground inside the VM. Never switch to a hosted connector or the host desktop if the local worker is unavailable. Use the local session tools directly for page tests. If the worker needs preparation, follow [setup](../setup/SKILL.md) and reuse the existing working VM. A failed page open or redirect does not require a new template.
 
 1. Take the exact HTTP or HTTPS URL from the request. Ask for it if missing. Keep credentials out of URLs. For an app on the host Mac, have the user run `voiceover-vm forward PORT` in a separate terminal and leave it running. Use `127.0.0.1` in the guest with the same scheme, port and path. Stop forwarding with Ctrl-C when finished.
 2. Call `voiceover_session_open` with `url`. Only proceed with the returned `sessionId` when the outcome is `opened`. Explain a blocked or busy result. Never change the target to work around a refusal.

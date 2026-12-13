@@ -6,7 +6,9 @@ Test a website in Safari with the real VoiceOver cursor. Screen Reader Lab runs 
 
 You need an Apple silicon Mac that supports a macOS 27 guest, [Homebrew](https://brew.sh/), and a local Codex or Claude Code session. Local testing works without Xcode, an AccessLint account, or a tunnel.
 
-Run these commands one at a time in Terminal on your Mac. Add the OpenAI tap first so Homebrew can find Tart and Softnet. Using the full formula names [limits trust to those packages](https://docs.brew.sh/Tap-Trust#installing-from-a-tap). You can leave unrelated taps alone.
+If `accesslint-voiceover-local` is already installed, use `voiceover-vm` 0.6.1 or later and run `voiceover-vm doctor`. It starts the existing VM even if you removed the template. To upgrade the launcher, run `brew update` and `brew upgrade accesslint/tap/voiceover-vm`. Only use `voiceover-vm setup --template` if you want to create a separate template.
+
+For a first installation, run these commands one at a time in Terminal on your Mac. Add the OpenAI tap first so Homebrew can find Tart and Softnet. Using the full formula names [limits trust to those packages](https://docs.brew.sh/Tap-Trust#installing-from-a-tap). You can leave unrelated taps alone.
 
 ```sh
 brew tap openai/tools
@@ -16,9 +18,9 @@ voiceover-vm setup
 voiceover-vm doctor
 ```
 
-Setup downloads a macOS image and prepares a reusable Tart template. Keep accounts, personal files and credentials out of the template. Each working clone copies its contents.
+On a new installation, setup downloads a macOS image and prepares a reusable Tart template. Keep accounts, personal files and credentials out of the template. Each working clone copies its contents.
 
-When the VM opens, complete the [guest approvals](https://github.com/AccessLint/screenreaders/blob/main/packages/voiceover-mcp/README.md#grant-permissions-in-the-vm). Allow **AccessLint VoiceOver Observer** to control VoiceOver, grant it Accessibility access and enable AppleScript control in VoiceOver Utility if requested. Use the guest password inside the VM. Never enter your Mac’s login password there.
+When the VM opens, complete the [guest approvals](https://github.com/AccessLint/screenreaders/blob/main/packages/voiceover-mcp/README.md#grant-permissions-in-the-vm). Allow **AccessLint VoiceOver Observer** to control VoiceOver, grant it Accessibility and Screen Recording access, and enable AppleScript control in VoiceOver Utility if requested. Use the guest password inside the VM. Never enter your Mac’s login password there.
 
 If setup times out, rerun `voiceover-vm setup` to resume. Run `voiceover-vm doctor` after setup finishes to verify the working VM.
 
