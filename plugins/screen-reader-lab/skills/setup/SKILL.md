@@ -17,6 +17,10 @@ brew install openai/tools/softnet openai/tools/tart
 brew install accesslint/tap/voiceover-vm
 ```
 
+## After a Homebrew upgrade
+
+If a tool cannot find `provision-tart.sh` under a previous Homebrew version, run `voiceover-vm doctor` with the current launcher. When it passes, the VM is ready. Reconnect Screen Reader Lab to start a fresh MCP process. If you cannot reconnect it, ask the user to restart the client. Retry the original request once after reconnection. Do not rerun setup, recreate the VM or restore an old Cellar directory for this error.
+
 ## Set up the VM
 
 Explain that first use downloads a macOS image. Run `voiceover-vm setup` in an interactive terminal with a TTY. It creates or resumes `accesslint-voiceover-local`, installs the worker in place, enables WebDriver and starts VoiceOver. Use `voiceover-vm setup --preview` only when the user requests live preview. If no TTY is available, have the user run the command in Terminal on their Mac.

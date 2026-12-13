@@ -47,6 +47,8 @@ If you need help finishing setup, choose the [setup skill](skills/setup/SKILL.md
 
 If the MCP tools were unavailable during setup, reconnect the plugin or start a new chat once setup finishes.
 
+If a page open reports a missing `provision-tart.sh` after a Homebrew upgrade, run `voiceover-vm doctor`. If it passes, reconnect Screen Reader Lab or restart your client so it picks up the current launcher. Your existing VM and permissions can stay in place.
+
 ## Test a page
 
 > Use Screen Reader Lab to open https://example.com/ in Safari. Read the current item, move forward once, report both results and confirm cleanup.

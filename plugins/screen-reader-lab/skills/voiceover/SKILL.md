@@ -5,6 +5,8 @@ description: Use Screen Reader Lab to navigate a requested Safari page with Voic
 
 Keep Safari in the foreground inside the VM. Never switch to a hosted connector or the host desktop if the local worker is unavailable. Use the local session tools directly for page tests. If the worker needs preparation, follow [setup](../setup/SKILL.md) and reuse the existing working VM.
 
+If a tool reports a missing `Cellar/voiceover-vm/<version>/libexec/provision-tart.sh`, follow the [upgrade recovery steps](../setup/SKILL.md#after-a-homebrew-upgrade) before retrying the same URL.
+
 1. Take the exact HTTP or HTTPS URL from the request. Ask for it if missing. Keep credentials out of URLs. For an app on the host Mac, have the user run `voiceover-vm forward PORT` in a separate terminal and leave it running. Use `127.0.0.1` in the guest with the same scheme, port and path. Stop forwarding with Ctrl-C when finished.
 2. Call `voiceover_session_open` with `url`. Only proceed with the returned `sessionId` when the outcome is `opened`. Explain a blocked or busy result. Never change the target to work around a refusal.
 3. Call `voiceover_session_command` with that `sessionId`, a new `commandId` per action, and `command` set to `{"kind":"read"}` or `{"kind":"move","direction":"forward"}`. Other directions are `backward`, `in`, and `out`. Retry a lost reply with the identical ID and payload. Stop if the session is interrupted.
