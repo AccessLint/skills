@@ -68,8 +68,6 @@ codex plugin add voiceover-testing@accesslint
 
 #### Prerequisites
 
-If you already have `accesslint-voiceover-local`, use `voiceover-vm` 0.6.1 or later and run `voiceover-vm doctor` to reuse it without a template.
-
 For a first installation, run these commands one at a time in Terminal on your Mac. [Grant permissions inside the VM](https://github.com/AccessLint/screenreaders/blob/main/packages/voiceover-mcp/README.md#grant-permissions-in-the-vm) when prompted.
 
 ```sh
@@ -77,10 +75,9 @@ brew tap openai/tools
 brew install openai/tools/softnet openai/tools/tart
 brew install accesslint/tap/voiceover-vm
 voiceover-vm setup
-voiceover-vm doctor
 ```
 
-Once `voiceover-vm doctor` passes, [add the AccessLint marketplace](plugins/screen-reader-lab/README.md#install-from-the-accesslint-marketplace) and install the plugin with `codex plugin add screen-reader-lab@accesslint` or `claude plugin install screen-reader-lab@accesslint`. Start a new local chat and give the agent the URL to test.
+Once setup verifies the VoiceOver cursor, [add the AccessLint marketplace](plugins/screen-reader-lab/README.md#install-from-the-accesslint-marketplace) and install the plugin with `codex plugin add screen-reader-lab@accesslint` or `claude plugin install screen-reader-lab@accesslint`. Start a new local chat and give the agent the URL to test.
 
 ### MCP server on its own
 
