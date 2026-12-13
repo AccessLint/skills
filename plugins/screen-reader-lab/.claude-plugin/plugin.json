@@ -1,5 +1,5 @@
 {
-  "name": "voiceover-lab",
+  "name": "screen-reader-lab",
   "version": "0.3.0",
   "description": "Set up a local macOS VM and test websites in Safari with VoiceOver on an Apple silicon Mac.",
   "author": {
@@ -16,5 +16,5 @@
     "safari",
     "macos"
   ],
-  "displayName": "VoiceOver Lab"
+  "displayName": "Screen Reader Lab"
 }
