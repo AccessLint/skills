@@ -66,7 +66,7 @@ When VoiceOver MCP 0.3.0 or later reports the `act` capability, you can also tes
 
 > On the test form, use VoiceOver to activate the Name field, enter “Ada” and read it back. Leave the form unsubmitted and confirm cleanup.
 
-VoiceOver activates the web item under its cursor. Safari types into the focused field. If activation changes the URL, the session ends. Older workers can still read and move.
+VoiceOver activates the web item under its cursor. Safari types into the focused field. The local worker can follow links within the starting site in the original tab. Older workers can still read and move.
 
 For a development server on the Mac, run `voiceover-vm forward 3000` in a separate terminal, substituting your port. Leave it running and ask the agent to test `http://127.0.0.1:3000/`. Press Ctrl-C to stop forwarding.
 
