@@ -1,6 +1,6 @@
 ---
 name: voiceover
-description: Use VoiceOver Lab to navigate a requested Safari page, activate web controls and enter test text inside a local macOS VM and report the results.
+description: Use Screen Reader Lab to navigate a requested Safari page, activate web controls and enter test text inside a local macOS VM and report the results.
 ---
 
 Use this plugin's local session tools. Keep Safari in the foreground inside the VM. Never switch to a hosted connector or the host desktop if the local worker is unavailable. Offer [setup](../setup/SKILL.md) if it needs preparation.

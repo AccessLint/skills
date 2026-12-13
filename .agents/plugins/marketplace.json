@@ -34,14 +34,14 @@
       "category": "Developer Tools"
     },
     {
-      "name": "voiceover-lab",
+      "name": "screen-reader-lab",
       "interface": {
-        "displayName": "VoiceOver Lab",
+        "displayName": "Screen Reader Lab",
         "developerName": "AccessLint"
       },
       "source": {
         "source": "local",
-        "path": "./plugins/voiceover-lab"
+        "path": "./plugins/screen-reader-lab"
       },
       "policy": {
         "installation": "AVAILABLE",

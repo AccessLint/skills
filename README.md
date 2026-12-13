@@ -62,9 +62,9 @@ codex plugin marketplace add AccessLint/skills
 codex plugin add voiceover-testing@accesslint
 ```
 
-### VoiceOver Lab
+### Screen Reader Lab
 
-[VoiceOver Lab](plugins/voiceover-lab/README.md) tests websites with VoiceOver in Safari inside a local macOS VM. It requires Homebrew and an Apple silicon Mac that supports a macOS 27 guest.
+[Screen Reader Lab](plugins/screen-reader-lab/README.md) tests websites with VoiceOver in Safari inside a local macOS VM. It requires Homebrew and an Apple silicon Mac that supports a macOS 27 guest.
 
 #### Prerequisites
 
@@ -78,7 +78,7 @@ voiceover-vm setup
 voiceover-vm doctor
 ```
 
-Once `voiceover-vm doctor` passes, [add the AccessLint marketplace](plugins/voiceover-lab/README.md#install-from-the-accesslint-marketplace) and install the plugin with `codex plugin add voiceover-lab@accesslint` or `claude plugin install voiceover-lab@accesslint`. Start a new local chat and give the agent the URL to test.
+Once `voiceover-vm doctor` passes, [add the AccessLint marketplace](plugins/screen-reader-lab/README.md#install-from-the-accesslint-marketplace) and install the plugin with `codex plugin add screen-reader-lab@accesslint` or `claude plugin install screen-reader-lab@accesslint`. Start a new local chat and give the agent the URL to test.
 
 ### MCP server on its own
 

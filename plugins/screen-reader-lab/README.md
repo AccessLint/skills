@@ -1,6 +1,6 @@
-# VoiceOver Lab
+# Screen Reader Lab
 
-Test a website in Safari with the real VoiceOver cursor. VoiceOver Lab runs Safari and VoiceOver in a dedicated local macOS VM and reports what VoiceOver announces as you move through the page.
+Test a website in Safari with the real VoiceOver cursor. Screen Reader Lab runs Safari and VoiceOver in a dedicated local macOS VM and reports what VoiceOver announces as you move through the page.
 
 ## Prerequisites
 
@@ -24,20 +24,20 @@ If setup times out, rerun `voiceover-vm setup` to resume. Run `voiceover-vm doct
 
 ## Install from the AccessLint marketplace
 
-VoiceOver Lab is available through the AccessLint marketplace. It hasn’t been published to the ChatGPT plugin directory.
+Screen Reader Lab is available through the AccessLint marketplace. It hasn’t been published to the ChatGPT plugin directory.
 
 **Codex**
 
 ```sh
 codex plugin marketplace add AccessLint/skills
-codex plugin add voiceover-lab@accesslint
+codex plugin add screen-reader-lab@accesslint
 ```
 
 **Claude Code**
 
 ```sh
 claude plugin marketplace add AccessLint/skills
-claude plugin install voiceover-lab@accesslint
+claude plugin install screen-reader-lab@accesslint
 ```
 
 If you already added the marketplace, refresh it before installation with `codex plugin marketplace upgrade accesslint` or `claude plugin marketplace update accesslint`.
@@ -46,13 +46,13 @@ If you already added the marketplace, refresh it before installation with `codex
 
 If you need help finishing setup, choose the [setup skill](skills/setup/SKILL.md) after installation or ask in a new local chat.
 
-> Set up VoiceOver Lab on this Mac and verify VoiceOver in Safari.
+> Set up Screen Reader Lab on this Mac and verify VoiceOver in Safari.
 
 If the MCP tools were unavailable during setup, reconnect the plugin or start a new chat once `voiceover-vm doctor` passes.
 
 ## Test a page
 
-> Use VoiceOver Lab to open https://example.com/ in Safari. Read the current item, move forward once, report both results and confirm cleanup.
+> Use Screen Reader Lab to open https://example.com/ in Safari. Read the current item, move forward once, report both results and confirm cleanup.
 
 The [VoiceOver skill](skills/voiceover/SKILL.md) uses `voiceover-vm mcp` over stdio. Give it an HTTP or HTTPS URL the guest can reach, without embedded credentials. Keep Safari in the foreground inside the VM. Wait for verified cleanup before testing another page.
 

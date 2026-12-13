@@ -4,7 +4,7 @@ set -eu
 export PATH="$PATH:/opt/homebrew/bin"
 
 if ! command -v voiceover-vm >/dev/null; then
-  echo "Run VoiceOver Lab setup on your Mac, then reconnect." >&2
+  echo "Run Screen Reader Lab setup on your Mac, then reconnect." >&2
   exit 1
 fi
 
