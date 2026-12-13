@@ -55,7 +55,7 @@
       "displayName": "VoiceOver Lab",
       "source": "./plugins/voiceover-lab",
       "description": "Set up a local macOS VM and test websites in Safari with VoiceOver on an Apple silicon Mac.",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "author": {
         "name": "AccessLint",
         "url": "https://accesslint.com"

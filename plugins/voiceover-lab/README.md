@@ -56,6 +56,12 @@ If the MCP tools were unavailable during setup, reconnect the plugin or start a 
 
 The [VoiceOver skill](skills/voiceover/SKILL.md) uses `voiceover-vm mcp` over stdio. Give it an HTTP or HTTPS URL the guest can reach, without embedded credentials. Keep Safari in the foreground inside the VM. Wait for verified cleanup before testing another page.
 
+When VoiceOver MCP 0.3.0 or later reports the `act` capability, you can also test controls and text entry. Use synthetic data because the transcript can include the field contents.
+
+> On the test form, use VoiceOver to activate the Name field, enter “Ada” and read it back. Leave the form unsubmitted and confirm cleanup.
+
+VoiceOver activates the web item under its cursor. Safari types into the focused field. If activation changes the URL, the session ends. Older workers can still read and move.
+
 For a development server on the Mac, run `voiceover-vm forward 3000` in a separate terminal, substituting your port. Leave it running and ask the agent to test `http://127.0.0.1:3000/`. Press Ctrl-C to stop forwarding.
 
 If your client times out during startup, run `voiceover-vm start` and reconnect. Run `voiceover-vm stop` after cleanup to shut down the working VM. [VM maintenance and troubleshooting](https://github.com/AccessLint/screenreaders/blob/main/packages/voiceover-mcp/MAINTENANCE.md#manage-a-local-vm)
