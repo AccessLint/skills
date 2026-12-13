@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "screen-reader-lab",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Set up a local macOS VM and test websites in Safari with VoiceOver on an Apple silicon Mac.",
   "author": {
     "name": "AccessLint",
@@ -24,7 +24,7 @@
         "displayName": "Screen Reader Lab",
         "developerName": "AccessLint",
         "shortDescription": "Test Safari with VoiceOver",
-        "longDescription": "Set up a dedicated macOS virtual machine on an Apple silicon Mac. Navigate Safari with VoiceOver, activate web controls, enter test text and read what VoiceOver announces. Requires Homebrew and one-time permissions inside the VM.",
+        "longDescription": "Set up a dedicated macOS virtual machine on an Apple silicon Mac. Navigate Safari with VoiceOver, browse the rotor, activate web controls, enter test text and read what VoiceOver announces. Requires Homebrew and one-time permissions inside the VM.",
         "category": "Developer Tools",
         "capabilities": [
           "Interactive"
