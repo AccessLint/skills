@@ -1,0 +1,14 @@
+# Assemble the desktop ZIP
+
+Use Python 3.9 or newer with PyYAML 6 and the matching [standalone runtime](https://github.com/AccessLint/screenreaders/blob/main/packages/voiceover-mcp/DESKTOP.md). Use the approved runtime artifact’s SHA-256 from the release workflow. This command expects both repositories next to each other and the runtime ZIP under `../screenreaders/tmp/desktop`. Run it from the skills repository root.
+
+```sh
+runtime=../screenreaders/tmp/desktop/screen-reader-lab-runtime-darwin-arm64.zip
+output=../screenreaders/tmp/desktop/screen-reader-lab-0.6.0.zip
+python3 desktop/screen-reader-lab/build.py "$runtime" "$output" --sha256 "$RUNTIME_SHA256"
+node ../screenreaders/packages/voiceover-mcp/scripts/check-desktop.mjs "$output"
+```
+
+Set `RUNTIME_SHA256` to the expected 64-character digest. Use `--development` on the Python command when testing a local change or a development observer. The builder records this in `release.json`. It leaves the marketplace plugin untouched.
+
+Test the exact ZIP on a clean Apple silicon Mac and with a previously approved VM. Confirm setup and upgrade, read the sample page from a temporary loopback web server, check the rotor, checkbox, synthetic text, optional preview and cleanup. Confirm that the OpenAI organization is approved for local MCP and that redistribution and listing requirements are satisfied separately before submitting.
