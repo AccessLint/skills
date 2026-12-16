@@ -18,7 +18,8 @@ executable = {
     'runtime/bun', 'runtime/tart.app/Contents/MacOS/tart',
     'guest/native/darwin-arm64/AccessLint VoiceOver Observer.app/Contents/MacOS/voiceover-observer',
 }
-required = executable | {
+shared_scripts = {'scripts/vm-cli.sh', 'scripts/voiceover-mcp'}
+required = executable | shared_scripts | {
     'host/provision-tart.sh', 'host/bundled-worker.sh', 'host/install-worker.sh', 'host/session.html',
     'host/tart-mcp.cjs', 'guest/lib/worker.cjs', 'guest/native/send-key.applescript',
     'guest/node_modules/tldts/dist/index.cjs.min.js', 'payload.sha256', 'licenses/Tart.txt',
@@ -104,6 +105,9 @@ def assemble(runtime, checksum, target, development=False):
             if sha(data) != expected:
                 raise ValueError(f'Runtime checksum mismatch for {name}')
             files[name] = data
+    for name in shared_scripts:
+        if files[name] != (plugin / name).read_bytes():
+            raise ValueError(f'Marketplace and runtime disagree on {name}')
     if sha(files['payload.sha256']) != release['payload']:
         raise ValueError('Guest payload digest mismatch')
     validate_plugin(files)

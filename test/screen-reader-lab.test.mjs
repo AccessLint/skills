@@ -39,7 +39,9 @@ function fixture(t) {
   const script = readFileSync(join(plugin, 'scripts/voiceover-vm'), 'utf8')
   assert.match(script, /^sha256=[0-9a-f]{64}$/m)
   mkdirSync(join(root, 'scripts'), { recursive: true })
-  copyFileSync(join(plugin, 'scripts/voiceover-mcp'), join(root, 'scripts/voiceover-mcp'))
+  for (const path of ['plugin.json', 'scripts/vm-cli.sh', 'scripts/voiceover-mcp']) {
+    copyFileSync(join(plugin, path), join(root, path))
+  }
   const launcher = join(root, 'scripts/voiceover-vm')
   writeFileSync(launcher, script.replace(/^sha256=.*$/m, 'sha256=' + digest), { mode: 0o755 })
   writeFileSync(env.BASH_ENV, `
