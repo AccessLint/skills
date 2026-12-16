@@ -4,7 +4,7 @@ Use Python 3.9 or newer with PyYAML 6 and the matching [standalone runtime](http
 
 ```sh
 runtime=../screenreaders/tmp/desktop/screen-reader-lab-runtime-darwin-arm64.zip
-output=../screenreaders/tmp/desktop/screen-reader-lab-0.6.1.zip
+output=../screenreaders/tmp/desktop/screen-reader-lab-0.6.2.zip
 python3 desktop/screen-reader-lab/build.py "$runtime" "$output" --sha256 "$RUNTIME_SHA256"
 node ../screenreaders/packages/voiceover-mcp/scripts/check-desktop.mjs "$output"
 ```

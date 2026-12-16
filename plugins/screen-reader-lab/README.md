@@ -2,7 +2,9 @@
 
 Test a website in Safari with the real VoiceOver cursor. Screen Reader Lab runs Safari and VoiceOver in a dedicated local macOS VM and reports what VoiceOver announces as you move through the page.
 
-## Prerequisites
+Screen Reader Lab replaces VoiceOver Testing. For a standalone installation without Homebrew, download the [desktop beta](https://github.com/AccessLint/skills/releases/tag/screen-reader-lab-v0.6.2) and follow the instructions in the ZIP. The steps below cover the marketplace plugin.
+
+## Marketplace prerequisites
 
 You need an Apple silicon Mac that supports a macOS 27 guest, [Homebrew](https://brew.sh/), and a local Codex or Claude Code session. Local testing works without Xcode, an AccessLint account, or a tunnel.
 
@@ -67,7 +69,7 @@ VoiceOver activates the web item under its cursor. Safari types into the focused
 
 For a development server on the Mac, run `voiceover-vm forward 3000` in a separate terminal, substituting your port. Leave it running and ask the agent to test `http://127.0.0.1:3000/`. Press Ctrl-C to stop forwarding.
 
-If your client times out during startup, run `voiceover-vm start` and reconnect. Run `voiceover-vm stop` after cleanup to shut down the working VM. [VM maintenance and troubleshooting](https://github.com/AccessLint/screenreaders/blob/main/packages/voiceover-mcp/MAINTENANCE.md#manage-a-local-vm)
+If your client times out during startup, run `voiceover-vm start` and reconnect. Run `voiceover-vm stop` after cleanup to shut down the working VM.
 
 ## Licensing
 
