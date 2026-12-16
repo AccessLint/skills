@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
@@ -9,7 +9,10 @@ import { fileURLToPath } from 'node:url'
 
 const plugin = fileURLToPath(new URL('../plugins/screen-reader-lab/', import.meta.url))
 const json = path => JSON.parse(readFileSync(join(plugin, path)))
-const commands = ['mcp.json', '.mcp.json'].map(file => json(file).mcpServers['screen-reader-lab'].command)
+const commands = ['mcp.json', '.mcp.json'].map(file => {
+  const { command, args } = json(file).mcpServers['screen-reader-lab']
+  return [command, ...args]
+})
 
 test('both marketplaces ship the same version and use the plugin launcher', () => {
   const version = json('plugin.json').version
@@ -19,7 +22,10 @@ test('both marketplaces ship the same version and use the plugin launcher', () =
   assert.equal(json('.claude-plugin/plugin.json').version, version)
   assert.equal(claude.source, './plugins/screen-reader-lab')
   assert.equal(listing('../../.agents/plugins/marketplace.json').source.path, claude.source)
-  assert.deepEqual(commands, ['./scripts/voiceover-mcp', '${CLAUDE_PLUGIN_ROOT}/scripts/voiceover-mcp'])
+  assert.deepEqual(commands, [
+    ['./scripts/screen-reader-lab', 'local', 'mcp'],
+    ['${CLAUDE_PLUGIN_ROOT}/scripts/screen-reader-lab', 'local', 'mcp']
+  ])
 })
 
 function fixture(t) {
@@ -33,17 +39,19 @@ function fixture(t) {
   writeFileSync(join(source, 'runtime/bun'), '', { mode: 0o755 })
   writeFileSync(join(source, 'runtime/tart.app/Contents/MacOS/tart'), '', { mode: 0o755 })
   writeFileSync(join(source, 'host/tart-mcp.cjs'), '')
-  writeFileSync(join(source, 'scripts/voiceover-vm'), '#!/bin/sh\nprintf "%s\\n" "$@"\n', { mode: 0o755 })
+  writeFileSync(join(source, 'host/local.sh'), '')
+  writeFileSync(join(source, 'scripts/screen-reader-lab'), '#!/bin/sh\nprintf "%s\\n" "$@"\n', { mode: 0o755 })
   execFileSync('zip', ['-qr', archive, 'scripts', 'runtime', 'host'], { cwd: source })
   const digest = createHash('sha256').update(readFileSync(archive)).digest('hex')
-  const script = readFileSync(join(plugin, 'scripts/voiceover-vm'), 'utf8')
+  const script = readFileSync(join(plugin, 'host/local.sh'), 'utf8')
   assert.match(script, /^sha256=[0-9a-f]{64}$/m)
   mkdirSync(join(root, 'scripts'), { recursive: true })
-  for (const path of ['plugin.json', 'scripts/vm-cli.sh', 'scripts/voiceover-mcp']) {
+  mkdirSync(join(root, 'host'))
+  for (const path of ['plugin.json', 'scripts/vm-cli.sh', 'scripts/screen-reader-lab']) {
     copyFileSync(join(plugin, path), join(root, path))
   }
-  const launcher = join(root, 'scripts/voiceover-vm')
-  writeFileSync(launcher, script.replace(/^sha256=.*$/m, 'sha256=' + digest), { mode: 0o755 })
+  const launcher = join(root, 'scripts/screen-reader-lab')
+  writeFileSync(join(root, 'host/local.sh'), script.replace(/^sha256=.*$/m, 'sha256=' + digest))
   writeFileSync(env.BASH_ENV, `
     uname() { echo 'Darwin arm64'; }
     curl() {
@@ -57,15 +65,32 @@ function fixture(t) {
   return { home, archive, launcher, run, digest, runtimes: join(home, 'Library/Application Support/AccessLint/ScreenReaderLab/runtimes') }
 }
 
+test('help, version and invalid commands stay offline', t => {
+  const { home, launcher, run, runtimes } = fixture(t)
+  for (const args of [['--help'], ['--version'], ['local', '--help'], ['local', 'mcp', '--help']]) {
+    const reply = run(launcher, ...args)
+    assert.equal(reply.status, 0, reply.stderr)
+    assert.match(reply.stdout, /screen-reader-lab/)
+  }
+  for (const args of [[], ['mcp'], ['setup'], ['hosted', 'connect'], ['local'], ['local', 'mcp', '--preview']]) {
+    const reply = run(launcher, ...args)
+    assert.equal(reply.status, 2, reply.stderr)
+    assert.equal(reply.stdout, '')
+    assert.match(reply.stderr, /screen-reader-lab local/)
+  }
+  assert.equal(existsSync(join(home, 'requests')), false)
+  assert.equal(existsSync(runtimes), false)
+})
+
 test('discovery and setup share one verified download and preserve stdio', t => {
   const { home, archive, launcher, run, digest, runtimes } = fixture(t)
-  const first = run(commands[0])
+  const first = run(...commands[0])
   assert.equal(first.status, 0, first.stderr)
-  assert.equal(first.stdout, 'mcp\n')
+  assert.equal(first.stdout, 'local\nmcp\n')
   assert.deepEqual(readdirSync(runtimes), [digest])
   rmSync(archive)
-  assert.equal(run(commands[1]).stdout, 'mcp\n')
-  assert.equal(run(launcher, 'setup', '--preview').stdout, 'setup\n--preview\n')
+  assert.equal(run(...commands[1]).stdout, 'local\nmcp\n')
+  assert.equal(run(launcher, 'local', 'setup', '--preview').stdout, 'local\nsetup\n--preview\n')
   const requests = readFileSync(join(home, 'requests'), 'utf8').trim().split('\n')
   assert.equal(requests.length, 1)
   assert.match(requests[0], /https:\/\/github\.com\/AccessLint\/skills\/releases\/download\/screen-reader-lab-v([\d.]+)\/screen-reader-lab-\1\.zip/)
@@ -75,22 +100,22 @@ test('a corrupt download is discarded and a later setup can retry', t => {
   const { archive, launcher, run, runtimes } = fixture(t)
   const original = readFileSync(archive)
   writeFileSync(archive, 'damaged')
-  const reply = run(commands[1])
+  const reply = run(...commands[1])
   assert.notEqual(reply.status, 0)
   assert.equal(reply.stdout, '')
   assert.match(reply.stderr, /checksum verification/)
   assert.deepEqual(readdirSync(runtimes), [])
   writeFileSync(archive, original)
-  assert.equal(run(launcher, 'setup').stdout, 'setup\n')
+  assert.equal(run(launcher, 'local', 'setup').stdout, 'local\nsetup\n')
 })
 
-test('an incomplete cache stops both launchers before execution', t => {
+test('an incomplete cache stops both clients before execution', t => {
   const { run, launcher, runtimes, digest } = fixture(t)
-  assert.equal(run(launcher, 'setup').status, 0)
+  assert.equal(run(launcher, 'local', 'setup').status, 0)
   const runtime = join(runtimes, digest)
   rmSync(join(runtime, 'runtime/bun'))
   for (const command of commands) {
-    const reply = run(command)
+    const reply = run(...command)
     assert.equal(reply.status, 1)
     assert.equal(reply.stdout, '')
     assert.match(reply.stderr, /Incomplete Screen Reader Lab runtime/)

@@ -1,9 +1,9 @@
 vm_usage() {
   case "${1:-}" in
-    setup) echo 'Usage: ./scripts/voiceover-vm setup [--preview]' ;;
-    forward) echo 'Usage: ./scripts/voiceover-vm forward PORT (1-65535)' ;;
-    doctor|start|stop|reset|mcp) echo "Usage: ./scripts/voiceover-vm $1" ;;
-    *) echo 'Usage: ./scripts/voiceover-vm COMMAND [options]'; echo 'Run ./scripts/voiceover-vm --help for commands.' ;;
+    setup) echo 'Usage: ./scripts/screen-reader-lab local setup [--preview]' ;;
+    forward) echo 'Usage: ./scripts/screen-reader-lab local forward PORT (1-65535)' ;;
+    doctor|start|stop|reset|mcp) echo "Usage: ./scripts/screen-reader-lab local $1" ;;
+    *) echo 'Usage: ./scripts/screen-reader-lab local COMMAND [options]'; echo 'Run ./scripts/screen-reader-lab local --help for commands.' ;;
   esac
 }
 
@@ -17,6 +17,7 @@ vm_help() {
       example='setup --preview'
       ;;
     doctor) echo 'Check the worker and VoiceOver without prompting.' ;;
+    mcp) echo 'Serve the local MCP tools over standard input and output.' ;;
     start) echo 'Start the existing VM.' ;;
     stop) echo 'Shut down the VM after session cleanup.' ;;
     reset) echo 'Back up the VM and set up a fresh one.' ;;
@@ -25,31 +26,32 @@ vm_help() {
       example='forward 3000'
       ;;
   esac
-  echo "Example on the host Mac: ./scripts/voiceover-vm $example"
+  echo "Example on the host Mac: ./scripts/screen-reader-lab local $example"
 }
 
-parse_vm_cli() {
+parse_local_cli() {
   local action=${1:-}
   if [[ $# = 2 && ( $2 = -h || $2 = --help ) ]]; then
     case "$action" in
-      setup|doctor|start|stop|reset|forward) vm_help "$action"; exit 0 ;;
+      setup|doctor|start|stop|reset|forward|mcp) vm_help "$action"; exit 0 ;;
     esac
   fi
   case "$action" in
     -h|--help)
       if [[ $# = 1 ]]; then
         cat <<'USAGE'
-Usage: ./scripts/voiceover-vm COMMAND [options]
+Usage: ./scripts/screen-reader-lab local COMMAND [options]
 
 On the host Mac, run one of these commands from the plugin or runtime directory.
-  ./scripts/voiceover-vm setup [--preview]  Create or repair the local VM.
-  ./scripts/voiceover-vm doctor             Check the worker and VoiceOver without prompting.
-  ./scripts/voiceover-vm start              Start the existing VM.
-  ./scripts/voiceover-vm stop               Shut down after session cleanup.
-  ./scripts/voiceover-vm reset              Back up the VM and set up a fresh one.
-  ./scripts/voiceover-vm forward PORT       Forward a development server to the guest.
+  ./scripts/screen-reader-lab local setup [--preview]  Create or repair the local VM.
+  ./scripts/screen-reader-lab local doctor             Check the worker and VoiceOver without prompting.
+  ./scripts/screen-reader-lab local mcp                Serve the local MCP tools over stdio.
+  ./scripts/screen-reader-lab local start              Start the existing VM.
+  ./scripts/screen-reader-lab local stop               Shut down after session cleanup.
+  ./scripts/screen-reader-lab local reset              Back up the VM and set up a fresh one.
+  ./scripts/screen-reader-lab local forward PORT       Forward a development server to the guest.
 
-Use COMMAND --help for an example or --version for version information.
+Use ./scripts/screen-reader-lab local COMMAND --help for an example or --version for version information.
 USAGE
         exit 0
       fi

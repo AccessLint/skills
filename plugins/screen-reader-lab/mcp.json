@@ -3,7 +3,8 @@
   "mcpServers": {
     "screen-reader-lab": {
       "type": "stdio",
-      "command": "./scripts/voiceover-mcp"
+      "command": "./scripts/screen-reader-lab",
+      "args": ["local", "mcp"]
     }
   }
 }

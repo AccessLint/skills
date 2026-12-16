@@ -1,23 +1,19 @@
-#!/bin/bash
-set -euo pipefail
-export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 umask 077
 
-version=0.6.2
-sha256=65befdb8efe9b3cbbcad81b433def8f73e00f87e6ca41ff711cff132d57b1c23
-root=$(cd "$(dirname "$0")/.." && pwd -P)
+version=0.6.4
+sha256=3279af0afdf9be3372e7acd69a58d5280c6468d13be1f75c1222db6a9c221489
 source "$root/scripts/vm-cli.sh"
 
 vm_version() {
   local plugin
   if ! plugin=$(/usr/bin/plutil -extract version raw -expect string -o - "$root/plugin.json" 2>/dev/null) || [[ -z "$plugin" ]]; then
-    echo 'voiceover-vm --version: Missing plugin version. Reinstall Screen Reader Lab.' >&2
+    echo 'screen-reader-lab --version: Missing plugin version. Reinstall Screen Reader Lab.' >&2
     exit 1
   fi
-  echo "voiceover-vm plugin $plugin (ZIP $version)"
+  echo "screen-reader-lab plugin $plugin (ZIP $version)"
 }
 
-parse_vm_cli "$@"
+parse_local_cli "$@"
 runtimes="$HOME/Library/Application Support/AccessLint/ScreenReaderLab/runtimes"
 runtime="$runtimes/$sha256"
 
@@ -28,8 +24,9 @@ fi
 
 check_runtime() {
   local path=$1
-  if [[ -L "$path" || ! -x "$path/scripts/voiceover-vm" || ! -x "$path/runtime/bun" ||
-        ! -x "$path/runtime/tart.app/Contents/MacOS/tart" || ! -f "$path/host/tart-mcp.cjs" ]]; then
+  if [[ -L "$path" || ! -x "$path/scripts/screen-reader-lab" || ! -x "$path/runtime/bun" ||
+        ! -x "$path/runtime/tart.app/Contents/MacOS/tart" || ! -f "$path/host/local.sh" ||
+        ! -f "$path/host/tart-mcp.cjs" ]]; then
     echo "Incomplete Screen Reader Lab runtime. Move \"$runtime\" aside and retry." >&2
     exit 1
   fi
@@ -56,7 +53,7 @@ install_runtime() (
   curl -q --proto '=https' --proto-redir '=https' -fsSL --retry 2 \
     "https://github.com/AccessLint/skills/releases/download/screen-reader-lab-v$version/screen-reader-lab-$version.zip" \
     -o runtime.zip || {
-    echo "voiceover-vm $1: Download failed. Check your connection and retry." >&2
+    echo "screen-reader-lab local $1: Download failed. Check your connection and retry." >&2
     exit 1
   }
   printf '%s  runtime.zip\n' "$sha256" | shasum -a 256 --status -c - || {
@@ -65,7 +62,7 @@ install_runtime() (
   }
   unset UNZIP UNZIPOPT
   unzip -q runtime.zip -d "$sha256" || {
-    echo "voiceover-vm $1: Extraction failed. Check available disk space and retry." >&2
+    echo "screen-reader-lab local $1: Extraction failed. Check available disk space and retry." >&2
     exit 1
   }
   check_runtime "$sha256"
@@ -76,4 +73,4 @@ if [[ ! -e "$runtime" && ! -L "$runtime" ]]; then
   install_runtime "$1"
 fi
 check_runtime "$runtime"
-exec "$runtime/scripts/voiceover-vm" "$@"
+exec "$runtime/scripts/screen-reader-lab" local "$@"

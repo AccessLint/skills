@@ -1,6 +1,6 @@
 # Screen Reader Lab for desktop
 
-Test a website in Safari with VoiceOver inside a dedicated macOS virtual machine. Use a local chat on an Apple silicon Mac that supports a macOS 27 guest. The plugin includes the server, JavaScript runtime, VM launcher and worker.
+Test a website in Safari with VoiceOver inside a dedicated macOS virtual machine. Use a local chat on an Apple silicon Mac that supports a macOS 27 guest. The plugin includes the server, JavaScript runtime, CLI and worker.
 
 ## First use
 
@@ -9,23 +9,23 @@ Ask “Set up Screen Reader Lab on this Mac and check the VoiceOver cursor.” T
 From the extracted plugin directory, run these commands one at a time.
 
 ```sh
-./scripts/voiceover-vm setup
-./scripts/voiceover-vm doctor
+./scripts/screen-reader-lab local setup
+./scripts/screen-reader-lab local doctor
 ```
 
-For optional live preview, run `./scripts/voiceover-vm setup --preview` and grant Screen Recording inside the guest. Never enter your Mac’s password in the VM. Keep personal data out of it.
+For optional live preview, run `./scripts/screen-reader-lab local setup --preview` and grant Screen Recording inside the guest. Never enter your Mac’s password in the VM. Keep personal data out of it.
 
 ## Run a test
 
 Ask “Open my test page with VoiceOver, read the heading, move forward once and confirm cleanup.” Supply a reachable HTTP or HTTPS URL. Use synthetic test data. The site receives browser requests. Chat can receive the URL, page text, speech and text you type. The optional preview displays the guest test window. [Privacy policy](https://www.accesslint.com/privacy/#screen-reader-lab)
 
-For a host development server, run `./scripts/voiceover-vm forward 3000` in another terminal and use `http://127.0.0.1:3000/` in the guest. Substitute the desired port. Stop forwarding with Ctrl-C.
+For a host development server, run `./scripts/screen-reader-lab local forward 3000` in another terminal and use `http://127.0.0.1:3000/` in the guest. Substitute the desired port. Stop forwarding with Ctrl-C.
 
 ## Upgrades and recovery
 
-Wait for verified session cleanup. Run `./scripts/voiceover-vm setup` from the updated package to install its matching worker in the managed `accesslint-voiceover-local` VM. Complete any new permission prompts inside the guest, then reconnect. To resume an interrupted setup, repeat the same command.
+Wait for verified session cleanup. Run `./scripts/screen-reader-lab local setup` from the updated package to install its matching worker in the managed `accesslint-voiceover-local` VM. Complete any new permission prompts inside the guest, then reconnect. To resume an interrupted setup, repeat the same command.
 
-Run `./scripts/voiceover-vm stop` after cleanup to shut down the VM. Removing the plugin leaves the VM and guest files on disk.
+Run `./scripts/screen-reader-lab local stop` after cleanup to shut down the VM. Removing the plugin leaves the VM and guest files on disk.
 
 ## Licensing
 
