@@ -36,7 +36,7 @@ Choose the [setup skill](skills/setup/SKILL.md) after installation or ask in a n
 
 For manual setup, run `./scripts/screen-reader-lab local setup` in Terminal from the installed plugin directory. The setup skill can give you the full path. Creating a new VM downloads a 32 GB macOS image. Setup installs the matching worker in `accesslint-voiceover-local`, verifies the VoiceOver cursor and leaves the VM running.
 
-Complete the [guest approvals](https://github.com/AccessLint/screenreaders/blob/main/packages/screen-reader-lab-runtime/README.md#grant-permissions-in-the-vm) inside the VM. Allow **AccessLint VoiceOver Observer** to control VoiceOver, grant Accessibility access and enable AppleScript control in VoiceOver Utility if prompted. Never enter your Mac’s password in the guest. For live preview, run `./scripts/screen-reader-lab local setup --preview` and approve Screen Recording in the guest.
+Complete the [guest approvals](https://github.com/AccessLint/screen-reader-lab/blob/main/packages/screen-reader-lab-runtime/README.md#grant-permissions-in-the-vm) inside the VM. Allow **AccessLint VoiceOver Observer** to control VoiceOver, grant Accessibility access and enable AppleScript control in VoiceOver Utility if prompted. Never enter your Mac’s password in the guest. For live preview, run `./scripts/screen-reader-lab local setup --preview` and approve Screen Recording in the guest.
 
 Repeat setup to resume after an interruption. If the MCP tools were unavailable during setup, reconnect the plugin or start a new chat once setup finishes.
 
