@@ -14,12 +14,13 @@ desktop = Path(__file__).resolve().parent
 repo = desktop.parents[1]
 plugin = repo / 'plugins/screen-reader-lab'
 executable = {
-    'scripts/voiceover-mcp', 'scripts/voiceover-vm', 'guest/voiceover-mcp',
+    'scripts/screen-reader-lab', 'guest/voiceover-worker',
     'runtime/bun', 'runtime/tart.app/Contents/MacOS/tart',
     'guest/native/darwin-arm64/AccessLint VoiceOver Observer.app/Contents/MacOS/voiceover-observer',
 }
-shared_scripts = {'scripts/vm-cli.sh', 'scripts/voiceover-mcp'}
+shared_scripts = {'scripts/vm-cli.sh', 'scripts/screen-reader-lab'}
 required = executable | shared_scripts | {
+    'host/local.sh', 'host/managed-vm.sh', 'host/runtime-dependencies.json',
     'host/provision-tart.sh', 'host/bundled-worker.sh', 'host/install-worker.sh', 'host/session.html',
     'host/tart-mcp.cjs', 'guest/lib/worker.cjs', 'guest/native/send-key.applescript',
     'guest/node_modules/tldts/dist/index.cjs.min.js', 'payload.sha256', 'licenses/Tart.txt',
@@ -77,7 +78,8 @@ def validate_plugin(files):
             or any(interface[key] != './assets/icon.svg' for key in ('logo', 'composerIcon'))):
         raise ValueError('Unexpected desktop plugin manifest')
     servers = json.loads(files['mcp.json'])['mcpServers']
-    if servers != {'screen-reader-lab': {'type': 'stdio', 'command': './scripts/voiceover-mcp'}}:
+    launcher = {'type': 'stdio', 'command': './scripts/screen-reader-lab', 'args': ['local', 'mcp']}
+    if servers != {'screen-reader-lab': launcher}:
         raise ValueError('Expected only the bundled stdio launcher')
     for name in ('setup', 'voiceover'):
         text = files[f'skills/{name}/SKILL.md'].decode()
