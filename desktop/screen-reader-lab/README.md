@@ -4,7 +4,7 @@ Test a website in Safari with VoiceOver inside a dedicated macOS virtual machine
 
 ## First use
 
-Ask “Set up Screen Reader Lab on this Mac and check the VoiceOver cursor.” The [setup skill](skills/setup/SKILL.md) guides you through the guest permissions. Setup requires an interactive terminal. First use downloads a pinned macOS image and can consume tens of gigabytes of disk space. The working VM, permissions and guest data persist after a session closes.
+Ask “Set up Screen Reader Lab on this Mac and check the VoiceOver cursor.” The [setup skill](skills/setup/SKILL.md) guides you through the guest permissions. Setup requires an interactive terminal. Creating a new VM downloads a 32 GB macOS image. The working VM, permissions and guest data persist after a session closes.
 
 From the extracted plugin directory, run these commands one at a time.
 
@@ -23,7 +23,9 @@ For a host development server, run `./scripts/voiceover-vm forward 3000` in anot
 
 ## Upgrades and recovery
 
-Wait for verified session cleanup. Run setup from the updated plugin to install its matching worker, then reconnect. Setup reuses the managed VM. To resume an interrupted setup, repeat the same command. To roll back, restore the previous package, run its setup and reconnect. Run `./scripts/voiceover-vm stop` after cleanup to shut down the VM. Removing the plugin leaves the VM and guest files on disk.
+Wait for verified session cleanup. Run `./scripts/voiceover-vm setup` from the updated package to install its matching worker in the managed `accesslint-voiceover-local` VM. Complete any new permission prompts inside the guest, then reconnect. To resume an interrupted setup, repeat the same command.
+
+Run `./scripts/voiceover-vm stop` after cleanup to shut down the VM. Removing the plugin leaves the VM and guest files on disk.
 
 ## Licensing
 

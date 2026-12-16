@@ -1,55 +1,97 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-const launcher = fileURLToPath(new URL('../plugins/screen-reader-lab/scripts/voiceover-mcp', import.meta.url))
+const plugin = fileURLToPath(new URL('../plugins/screen-reader-lab/', import.meta.url))
+const json = path => JSON.parse(readFileSync(join(plugin, path)))
+const commands = ['mcp.json', '.mcp.json'].map(file => json(file).mcpServers['screen-reader-lab'].command)
 
-function executable(path, body) {
-  mkdirSync(dirname(path), { recursive: true })
-  writeFileSync(path, `#!/bin/sh\nset -eu\n${body}\n`, { mode: 0o755 })
-}
-
-function homebrew(t) {
-  const root = mkdtempSync(join(tmpdir(), 'voiceover brew-'))
-  t.after(() => rmSync(root, { recursive: true, force: true }))
-  const prefix = join(root, 'opt/voiceover-vm')
-  const bin = join(root, 'bin')
-  mkdirSync(dirname(prefix))
-  executable(join(bin, 'brew'), 'test "$*" = "--prefix voiceover-vm"\necho "$PREFIX"')
-  symlinkSync(join(prefix, 'bin/voiceover-vm'), join(bin, 'voiceover-vm'))
-  function install(version) {
-    const keg = join(root, 'Cellar/voiceover-vm', version)
-    executable(join(keg, 'bin/voiceover-vm'), `exec "${keg}/libexec/voiceover-vm" "$@"`)
-    executable(join(keg, 'libexec/voiceover-vm'), 'test "$*" = mcp\necho "$(dirname "$0")/provision-tart.sh"')
-    writeFileSync(join(keg, 'libexec/provision-tart.sh'), version)
-    symlinkSync(keg, prefix)
-    return keg
-  }
-  function start(path = bin) {
-    return execFileSync(launcher, { encoding: 'utf8', env: { PREFIX: prefix, PATH: path + ':/usr/bin:/bin' } }).trim()
-  }
-  return { install, start, root, prefix, bin }
-}
-
-test('an MCP server started before a Homebrew upgrade can still open the guest', t => {
-  const { install, start, prefix } = homebrew(t)
-  const previous = install('0.7.0')
-  const script = start()
-  assert.equal(readFileSync(script, 'utf8'), '0.7.0')
-  unlinkSync(prefix)
-  install('0.8.1')
-  rmSync(previous, { recursive: true })
-  assert.equal(readFileSync(script, 'utf8'), '0.8.1')
+test('both marketplaces ship the same version and use the plugin launcher', () => {
+  const version = json('plugin.json').version
+  const listing = file => json(file).plugins.find(entry => entry.name === 'screen-reader-lab')
+  const claude = listing('../../.claude-plugin/marketplace.json')
+  assert.equal(claude.version, version)
+  assert.equal(json('.claude-plugin/plugin.json').version, version)
+  assert.equal(claude.source, './plugins/screen-reader-lab')
+  assert.equal(listing('../../.agents/plugins/marketplace.json').source.path, claude.source)
+  assert.deepEqual(commands, ['./scripts/voiceover-mcp', '${CLAUDE_PLUGIN_ROOT}/scripts/voiceover-mcp'])
 })
 
-test('a custom launcher earlier on PATH takes precedence over Homebrew', t => {
-  const { install, start, root, bin } = homebrew(t)
-  install('0.8.1')
-  const custom = join(root, 'custom')
-  executable(join(custom, 'voiceover-vm'), 'echo "custom $*"')
-  assert.equal(start(custom + ':' + bin), 'custom mcp')
+function fixture(t) {
+  const home = mkdtempSync(join(tmpdir(), 'Screen Reader Lab '))
+  t.after(() => rmSync(home, { recursive: true, force: true }))
+  const root = join(home, 'Installed Plugin')
+  const source = join(home, 'bundle')
+  const archive = join(home, 'fixture.zip')
+  const env = { HOME: home, BASH_ENV: join(home, 'fixture.sh'), PATH: '/usr/bin:/bin' }
+  for (const dir of ['runtime/tart.app/Contents/MacOS', 'host', 'scripts']) mkdirSync(join(source, dir), { recursive: true })
+  writeFileSync(join(source, 'runtime/bun'), '', { mode: 0o755 })
+  writeFileSync(join(source, 'runtime/tart.app/Contents/MacOS/tart'), '', { mode: 0o755 })
+  writeFileSync(join(source, 'host/tart-mcp.cjs'), '')
+  writeFileSync(join(source, 'scripts/voiceover-vm'), '#!/bin/sh\nprintf "%s\\n" "$@"\n', { mode: 0o755 })
+  execFileSync('zip', ['-qr', archive, 'scripts', 'runtime', 'host'], { cwd: source })
+  const digest = createHash('sha256').update(readFileSync(archive)).digest('hex')
+  const script = readFileSync(join(plugin, 'scripts/voiceover-vm'), 'utf8')
+  assert.match(script, /^sha256=[0-9a-f]{64}$/m)
+  mkdirSync(join(root, 'scripts'), { recursive: true })
+  copyFileSync(join(plugin, 'scripts/voiceover-mcp'), join(root, 'scripts/voiceover-mcp'))
+  const launcher = join(root, 'scripts/voiceover-vm')
+  writeFileSync(launcher, script.replace(/^sha256=.*$/m, 'sha256=' + digest), { mode: 0o755 })
+  writeFileSync(env.BASH_ENV, `
+    uname() { echo 'Darwin arm64'; }
+    curl() {
+      echo "$*" >> "$HOME/requests"
+      cp "$HOME/fixture.zip" runtime.zip
+    }
+  `)
+  const run = (command, ...args) => spawnSync(
+    resolve(root, command.replace('${CLAUDE_PLUGIN_ROOT}', root)), args, { cwd: home, env, encoding: 'utf8' }
+  )
+  return { home, archive, launcher, run, digest, runtimes: join(home, 'Library/Application Support/AccessLint/ScreenReaderLab/runtimes') }
+}
+
+test('discovery and setup share one verified download and preserve stdio', t => {
+  const { home, archive, launcher, run, digest, runtimes } = fixture(t)
+  const first = run(commands[0])
+  assert.equal(first.status, 0, first.stderr)
+  assert.equal(first.stdout, 'mcp\n')
+  assert.deepEqual(readdirSync(runtimes), [digest])
+  rmSync(archive)
+  assert.equal(run(commands[1]).stdout, 'mcp\n')
+  assert.equal(run(launcher, 'setup', '--preview').stdout, 'setup\n--preview\n')
+  const requests = readFileSync(join(home, 'requests'), 'utf8').trim().split('\n')
+  assert.equal(requests.length, 1)
+  assert.match(requests[0], /https:\/\/github\.com\/AccessLint\/skills\/releases\/download\/screen-reader-lab-v([\d.]+)\/screen-reader-lab-\1\.zip/)
+})
+
+test('a corrupt download is discarded and a later setup can retry', t => {
+  const { archive, launcher, run, runtimes } = fixture(t)
+  const original = readFileSync(archive)
+  writeFileSync(archive, 'damaged')
+  const reply = run(commands[1])
+  assert.notEqual(reply.status, 0)
+  assert.equal(reply.stdout, '')
+  assert.match(reply.stderr, /checksum verification/)
+  assert.deepEqual(readdirSync(runtimes), [])
+  writeFileSync(archive, original)
+  assert.equal(run(launcher, 'setup').stdout, 'setup\n')
+})
+
+test('an incomplete cache stops both launchers before execution', t => {
+  const { run, launcher, runtimes, digest } = fixture(t)
+  assert.equal(run(launcher, 'setup').status, 0)
+  const runtime = join(runtimes, digest)
+  rmSync(join(runtime, 'runtime/bun'))
+  for (const command of commands) {
+    const reply = run(command)
+    assert.equal(reply.status, 1)
+    assert.equal(reply.stdout, '')
+    assert.match(reply.stderr, /Incomplete Screen Reader Lab runtime/)
+    assert.ok(reply.stderr.includes(runtime))
+  }
 })

@@ -1,17 +1,4 @@
 #!/bin/sh
 set -eu
 
-export PATH="$PATH:/opt/homebrew/bin"
-
-if ! launcher=$(command -v voiceover-vm); then
-  echo "Run Screen Reader Lab setup on your Mac, then reconnect." >&2
-  exit 1
-fi
-
-if prefix=$(brew --prefix voiceover-vm 2>/dev/null) &&
-  [ "$launcher" -ef "$prefix/bin/voiceover-vm" ] &&
-  [ -x "$prefix/libexec/voiceover-vm" ]; then
-  launcher="$prefix/libexec/voiceover-vm"
-fi
-
-exec "$launcher" mcp
+exec "${0%/*}/voiceover-vm" mcp

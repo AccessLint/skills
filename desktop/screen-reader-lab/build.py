@@ -58,40 +58,9 @@ def check_entries(archive):
 
 
 def plugin_files():
-    manifest = json.loads((plugin / 'plugin.json').read_text())
-    manifest['version'] = '0.6.2'
-    interface = manifest['extensions']['com.openai']['interface']
-    interface['longDescription'] = (
-        'Test websites in Safari with VoiceOver inside a dedicated local VM. Navigate headings, '
-        'activate controls and type sample text. Requires an Apple silicon Mac that supports a '
-        'macOS 27 guest. First use downloads a macOS image and requires permissions inside the VM.'
-    )
-    interface['privacyPolicyURL'] = 'https://www.accesslint.com/privacy/#screen-reader-lab'
-    interface['supportURL'] = 'https://www.accesslint.com/help/'
-    interface['websiteURL'] = 'https://github.com/AccessLint/skills/tree/main/plugins/screen-reader-lab'
-    interface['defaultPrompt'] = [
-        'Set up Screen Reader Lab on this Mac and check the VoiceOver cursor.',
-        'Ask which page to test with VoiceOver, then read the first item, move forward and confirm cleanup.',
-    ]
-    voiceover = (plugin / 'skills/voiceover/SKILL.md').read_text()
-    intro, start, steps = voiceover.partition('\n1. ')
-    intro = re.sub(r'^If a tool reports a missing `Cellar/.*\n', '', intro, flags=re.M)
-    if not start:
-        raise ValueError('Review the marketplace upgrade guidance before packaging')
-    guidance = ('Use the [bundled launcher](../../scripts/voiceover-vm) for VM commands. '
-                'Resolve its path relative to this skill. Run the commands below from the plugin root. '
-                'For a missing or incompatible worker, run the bundled setup and reconnect.\n\n'
-                'Before using the rotor, confirm the cursor is on the test page. If a browser or system prompt '
-                'has focus, stop and report it. Leave browser settings and unrelated controls alone. '
-                'The rotor can open directly on the requested item. Follow the announced item and '
-                'stop issuing rotor commands when it closes or a command is blocked.\n\n')
-    voiceover = intro.rstrip() + '\n\n' + guidance + '1. ' + steps.replace('`voiceover-vm forward PORT`', '`./scripts/voiceover-vm forward PORT`')
+    shared = ('plugin.json', 'mcp.json', 'assets/icon.svg', 'skills/setup/SKILL.md', 'skills/voiceover/SKILL.md')
     return {
-        'plugin.json': encoded(manifest),
-        'mcp.json': (plugin / 'mcp.json').read_bytes(),
-        'assets/icon.svg': (plugin / 'assets/icon.svg').read_bytes(),
-        'skills/voiceover/SKILL.md': voiceover.encode(),
-        'skills/setup/SKILL.md': (desktop / 'setup.md').read_bytes(),
+        **{name: (plugin / name).read_bytes() for name in shared},
         'README.md': (desktop / 'README.md').read_bytes(),
         'examples/voiceover.html': (desktop / 'voiceover.html').read_bytes(),
     }

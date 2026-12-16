@@ -1,0 +1,42 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+umask 077
+
+version=0.6.2
+sha256=65befdb8efe9b3cbbcad81b433def8f73e00f87e6ca41ff711cff132d57b1c23
+runtimes="$HOME/Library/Application Support/AccessLint/ScreenReaderLab/runtimes"
+runtime="$runtimes/$sha256"
+
+if [[ "$(uname -sm)" != "Darwin arm64" ]]; then
+  echo 'Screen Reader Lab requires an Apple silicon Mac.' >&2
+  exit 1
+fi
+
+install_runtime() (
+  mkdir -p "$runtimes"
+  staging=$(mktemp -d "$runtimes/.download.XXXXXXXX")
+  trap 'rm -rf "$staging"' EXIT
+  cd "$staging"
+  echo "Downloading Screen Reader Lab $version (64 MB)…" >&2
+  curl -q --proto '=https' --proto-redir '=https' -fsSL --retry 2 \
+    "https://github.com/AccessLint/skills/releases/download/screen-reader-lab-v$version/screen-reader-lab-$version.zip" \
+    -o runtime.zip
+  printf '%s  runtime.zip\n' "$sha256" | shasum -a 256 --status -c - || {
+    echo 'Screen Reader Lab failed checksum verification. Retry the download.' >&2
+    exit 1
+  }
+  unset UNZIP UNZIPOPT
+  unzip -q runtime.zip -d "$sha256"
+  mv -n "$sha256" "$runtimes/"
+)
+
+if [[ ! -e "$runtime" && ! -L "$runtime" ]]; then
+  install_runtime
+fi
+if [[ -L "$runtime" || ! -x "$runtime/scripts/voiceover-vm" || ! -x "$runtime/runtime/bun" ||
+      ! -x "$runtime/runtime/tart.app/Contents/MacOS/tart" || ! -f "$runtime/host/tart-mcp.cjs" ]]; then
+  echo "Incomplete Screen Reader Lab runtime. Move \"$runtime\" aside and retry." >&2
+  exit 1
+fi
+exec "$runtime/scripts/voiceover-vm" "$@"

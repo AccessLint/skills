@@ -40,12 +40,11 @@ The plugin runs [`@accesslint/mcp`](plugins/accesslint/.mcp.json) locally using 
 
 ## Screen Reader Lab
 
-[Screen Reader Lab](plugins/screen-reader-lab/README.md) replaces VoiceOver Testing. It runs Safari and VoiceOver in a local virtual machine on an Apple silicon Mac that supports a macOS 27 guest.
+[Screen Reader Lab](plugins/screen-reader-lab/README.md) runs Safari and VoiceOver in a local virtual machine on an Apple silicon Mac that supports a macOS 27 guest.
 
-- **Marketplace plugin** — Follow the [Homebrew setup guide](plugins/screen-reader-lab/README.md#marketplace-prerequisites).
-- **[Desktop beta](https://github.com/AccessLint/skills/releases/tag/screen-reader-lab-v0.6.2)** — Download the plugin ZIP with its bundled runtime. It runs without Homebrew.
+The [marketplace plugin](plugins/screen-reader-lab/README.md#guided-setup) downloads and verifies the runtime on first launch. The [standalone desktop ZIP](https://github.com/AccessLint/skills/releases/tag/screen-reader-lab-v0.6.2) includes it.
 
-Complete the permission prompts inside the VM. Then start a new local chat.
+Ask “Set up Screen Reader Lab on this Mac and check the VoiceOver cursor.” Creating a new VM downloads a 32 GB macOS image. Complete the permission prompts inside the VM, then start a new local chat.
 
 > Open https://example.com/ with VoiceOver. Read the first item, move forward once and tell me what changed. Close the session and confirm cleanup.
 

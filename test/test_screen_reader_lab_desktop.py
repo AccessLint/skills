@@ -9,6 +9,13 @@ import build
 
 
 class DesktopBundle(unittest.TestCase):
+    def test_desktop_uses_shared_plugin_files_and_runtime_launchers(self):
+        files = build.plugin_files()
+        for name in ('plugin.json', 'mcp.json', 'skills/setup/SKILL.md', 'skills/voiceover/SKILL.md'):
+            self.assertEqual(files[name], (build.plugin / name).read_bytes())
+        self.assertNotIn('scripts/voiceover-mcp', files)
+        self.assertNotIn('scripts/voiceover-vm', files)
+
     def test_desktop_instructions_use_the_bundled_launcher(self):
         files = build.plugin_files()
         build.validate_plugin(files)

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "screen-reader-lab",
-  "version": "0.5.1",
+  "version": "0.6.3",
   "description": "Set up a local macOS VM and test websites in Safari with VoiceOver on an Apple silicon Mac.",
   "author": {
     "name": "AccessLint",
@@ -23,14 +23,17 @@
         "displayName": "Screen Reader Lab",
         "developerName": "AccessLint",
         "shortDescription": "Test Safari with VoiceOver",
-        "longDescription": "Set up a dedicated macOS virtual machine on an Apple silicon Mac. Navigate Safari with VoiceOver, browse the rotor, activate web controls, enter test text and read what VoiceOver announces. Requires Homebrew and one-time permissions inside the VM.",
+        "longDescription": "Test websites in Safari with VoiceOver inside a dedicated local VM. Navigate headings, activate controls and type sample text. Requires an Apple silicon Mac that supports a macOS 27 guest. First setup downloads a macOS image and requires permissions inside the VM.",
+        "privacyPolicyURL": "https://www.accesslint.com/privacy/#screen-reader-lab",
+        "supportURL": "https://www.accesslint.com/help/",
+        "websiteURL": "https://github.com/AccessLint/skills/tree/main/plugins/screen-reader-lab",
         "category": "Developer Tools",
         "capabilities": [
           "Interactive"
         ],
         "defaultPrompt": [
-          "Set up Screen Reader Lab on this Mac and verify VoiceOver in Safari.",
-          "Test https://example.com/ with VoiceOver. Read the first item, move forward once and confirm cleanup."
+          "Set up Screen Reader Lab on this Mac and check the VoiceOver cursor.",
+          "Ask which page to test with VoiceOver, then read the first item, move forward and confirm cleanup."
         ],
         "logo": "./assets/icon.svg",
         "composerIcon": "./assets/icon.svg"
