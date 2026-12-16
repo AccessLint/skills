@@ -24,3 +24,7 @@ For a host development server, run `./scripts/voiceover-vm forward 3000` in anot
 ## Upgrades and recovery
 
 Wait for verified session cleanup. Run setup from the updated plugin to install its matching worker, then reconnect. Setup reuses the managed VM. To resume an interrupted setup, repeat the same command. To roll back, restore the previous package, run its setup and reconnect. Run `./scripts/voiceover-vm stop` after cleanup to shut down the VM. Removing the plugin leaves the VM and guest files on disk.
+
+## Licensing
+
+The [MIT license](licenses/AccessLint.txt) applies to AccessLint’s own Screen Reader Lab code. OpenAI provides the bundled Tart 2.43.0 app under [FSL-1.1-ALv2](licenses/Tart.txt). Other bundled components retain their own licenses. See the [third-party notices](licenses/).

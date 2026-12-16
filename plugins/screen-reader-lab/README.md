@@ -68,3 +68,7 @@ VoiceOver activates the web item under its cursor. Safari types into the focused
 For a development server on the Mac, run `voiceover-vm forward 3000` in a separate terminal, substituting your port. Leave it running and ask the agent to test `http://127.0.0.1:3000/`. Press Ctrl-C to stop forwarding.
 
 If your client times out during startup, run `voiceover-vm start` and reconnect. Run `voiceover-vm stop` after cleanup to shut down the working VM. [VM maintenance and troubleshooting](https://github.com/AccessLint/screenreaders/blob/main/packages/voiceover-mcp/MAINTENANCE.md#manage-a-local-vm)
+
+## Licensing
+
+The MIT license applies to AccessLint’s own Screen Reader Lab code. Third-party tools installed during setup retain their own licenses.

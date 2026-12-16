@@ -59,7 +59,7 @@ def check_entries(archive):
 
 def plugin_files():
     manifest = json.loads((plugin / 'plugin.json').read_text())
-    manifest['version'] = '0.6.0'
+    manifest['version'] = '0.6.1'
     interface = manifest['extensions']['com.openai']['interface']
     interface['longDescription'] = (
         'Test websites in Safari with VoiceOver inside a dedicated local VM. Navigate headings, '
