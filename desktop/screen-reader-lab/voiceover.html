@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reading list • Screen Reader Lab</title>
+  <style>
+    :root { color-scheme: light dark; font: 1.15rem/1.55 system-ui, sans-serif; }
+    body { margin: 8vh auto; max-width: 34rem; padding: 0 1.5rem; }
+    h1, h2 { line-height: 1.15; margin-bottom: .55rem; }
+    h2 { margin-top: 2rem; }
+    section { border-block-start: 1px solid currentColor; margin-block-start: 2rem; }
+    input { font: inherit; margin: .4rem 0; }
+    [type=text] { display: block; width: min(18rem, 90%); padding: .4rem; }
+    [type=checkbox] { width: 1.3rem; height: 1.3rem; vertical-align: middle; margin-inline-end: .45rem; }
+    input:focus-visible { outline: 3px solid Highlight; outline-offset: 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Reading list</h1>
+    <p>Use sample data. This page has no submit button.</p>
+    <section>
+      <h2>Preferences</h2>
+      <label><input type="checkbox" autocomplete="off">Show finished books</label>
+    </section>
+    <section>
+      <h2>Reader</h2>
+      <label for="reader">Name</label>
+      <input type="text" id="reader" autocomplete="off">
+    </section>
+  </main>
+</body>
+</html>
