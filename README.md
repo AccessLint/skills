@@ -4,7 +4,7 @@
 
 ## Install
 
-Add the marketplace once. Run the install command for either plugin or both.
+Add the marketplace once. Run the install command for either plugin or both. For VoiceOver in ChatGPT or on a paired Mac, skip ahead to [Screen Reader Lab](#screen-reader-lab).
 
 ### Codex
 
@@ -40,13 +40,15 @@ The plugin runs [`@accesslint/mcp`](plugins/accesslint/.mcp.json) locally using 
 
 ## Screen Reader Lab
 
-[Screen Reader Lab](plugins/screen-reader-lab/README.md) runs Safari and VoiceOver in a local virtual machine on an Apple silicon Mac that supports a macOS 27 guest.
+[Screen Reader Lab](plugins/screen-reader-lab/README.md) runs Safari and VoiceOver in a dedicated virtual machine on an Apple silicon Mac that supports a macOS 27 guest. The initial macOS download is about 32 GB.
 
-The [marketplace plugin](plugins/screen-reader-lab/README.md#guided-setup) downloads and verifies the runtime on first launch. The [standalone desktop ZIP](https://github.com/AccessLint/skills/releases/tag/screen-reader-lab-v0.6.4) includes it.
+**Hosted MCP for ChatGPT, Claude or Codex.** [Pair a Mac with AccessLint](plugins/screen-reader-lab/README.md#use-a-paired-mac-through-accesslint), approve the websites you want to test and connect your assistant to the same workspace. You can chat from another computer.
 
-Ask “Set up Screen Reader Lab on this Mac and check the VoiceOver cursor.” Creating a new VM downloads a 32 GB macOS image. Complete the permission prompts inside the VM, then start a new local chat.
+> Use AccessLint to list my paired VoiceOver Macs and their availability without starting a session.
 
-> Open https://example.com/ with VoiceOver. Read the first item, move forward once and tell me what changed. Close the session and confirm cleanup.
+**Local plugin for Codex or Claude Code.** Follow [guided setup](plugins/screen-reader-lab/README.md#guided-setup) on the Mac running the plugin. No AccessLint account is required. You can also [forward a development server](plugins/screen-reader-lab/README.md#test-a-local-development-server) to the VM.
+
+> Use Screen Reader Lab to open https://example.com/ with VoiceOver. Read the current item, move forward once and tell me what changed. Close the session and confirm cleanup.
 
 ## License
 
