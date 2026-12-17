@@ -1,11 +1,15 @@
 ---
 name: voiceover
-description: Test a Safari page with VoiceOver in Screen Reader Lab. Read the cursor, check announcements, browse the rotor and test controls locally or through AccessLint on a paired Mac.
+description: Run a VoiceOver test in Safari when the user asks for Screen Reader Lab or AccessLint. Read the cursor, check announcements, browse the rotor and test controls locally or on a paired Mac.
 ---
 
 ## Choose the connection
 
-Use this plugin’s local session tools by default. When the user asks for **Screen Reader Lab by AccessLint**, VoiceOver through AccessLint, hosted MCP or a paired Mac, use the hosted connector. It may be listed as `accesslint` in Codex or under a custom name. The hosted server URL is `https://mcp.accesslint.com/mcp`.
+Accept **Screen Reader Lab** and **AccessLint** interchangeably in VoiceOver requests. Neither short name alone selects a connection.
+
+Use the local plugin for explicit local requests. Use the hosted connector for **Screen Reader Lab by AccessLint**, hosted MCP or a paired Mac. Otherwise, keep the connection already selected for the task. If none is selected, use the only configured VoiceOver connection or default to the local plugin when both are available.
+
+The hosted connector is **Screen Reader Lab by AccessLint** at `https://mcp.accesslint.com/mcp`. It may be listed as `accesslint` in Codex or under a custom name.
 
 Keep every call on the chosen server, even when both servers expose the same tool names. Never fall back to another Mac, connection or the host desktop. For missing tools or a missing worker, follow [setup](../setup/SKILL.md) for that connection.
 

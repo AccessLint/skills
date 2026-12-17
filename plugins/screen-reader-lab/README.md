@@ -21,13 +21,13 @@ codex mcp add accesslint --url https://mcp.accesslint.com/mcp
 
 If Codex doesn’t start sign-in, run `codex mcp login accesslint`.
 
-Start a new chat. In ChatGPT, type `@` and select **Screen Reader Lab by AccessLint**. If you added the server under a different name, use that name in the prompts below.
+Start a new chat. In ChatGPT, type `@` and select **Screen Reader Lab by AccessLint** or the name you chose during setup. In your prompts, you can use either **Screen Reader Lab** or **AccessLint**.
 
-> Use Screen Reader Lab by AccessLint to list my paired VoiceOver Macs and their availability. Do not start a session.
+> Use AccessLint to list my paired VoiceOver Macs and their availability. Do not start a session.
 
 Once your Mac is online, try the approved page. If you paired several Macs, you can name one in the prompt.
 
-> Use Screen Reader Lab by AccessLint to open `https://www.accesslint.com/help/test-with-voiceover/` in Safari on my paired Mac. Use the VoiceOver rotor to list the first three headings in order. Close the session and confirm cleanup.
+> Use Screen Reader Lab to open `https://www.accesslint.com/help/test-with-voiceover/` in Safari on my paired Mac. Use the VoiceOver rotor to list the first three headings in order. Close the session and confirm cleanup.
 
 If only setup is available, check the workspace in [Mac settings](https://app.accesslint.com/settings/voiceover_workers) and reconnect your assistant. For a blocked page, check the exact URL against **Approved websites**. See the [VoiceOver testing guide](https://www.accesslint.com/help/test-with-voiceover/) for client setup and troubleshooting.
 
