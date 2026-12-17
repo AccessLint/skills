@@ -1,27 +1,41 @@
 ---
 name: setup
-description: Set up or repair Screen Reader Lab with the plugin’s CLI on an Apple silicon Mac. Guide the user through guest permissions and verify the VoiceOver cursor.
+description: Set up or troubleshoot Screen Reader Lab. Verify the local VoiceOver VM or help pair a Mac with AccessLint for hosted MCP testing in ChatGPT, Claude or Codex.
 ---
 
-Work in a local chat on the user’s Mac. Check `uname -sm` for `Darwin arm64`. The Mac must support a macOS 27 guest. Never install a separate CLI, enroll a hosted service or change host permissions.
+Use the local instructions for this plugin and the standalone desktop ZIP. Use the hosted instructions when the user requests AccessLint’s hosted MCP, a paired Mac or Screen Reader Lab for Mac. Each uses its own VM. Never switch connections to resolve a failure.
 
-Resolve the [Screen Reader Lab CLI](../../scripts/screen-reader-lab) relative to this skill. Run commands from the plugin root. When giving Terminal instructions, quote the absolute path to the launcher.
+The Mac running Safari must support a macOS 27 guest on Apple silicon. Explain that creating a VM downloads about 32 GB and leaves the VM on disk. Wait for verified session cleanup before updating.
 
-## Set up or update the VM
+## Connect a Mac through AccessLint
 
-Explain that creating a VM downloads a 32 GB macOS image and leaves the VM on disk. For an update, wait for verified session cleanup.
+Use the Mac app for hosted setup and **Check for Updates…** for upgrades. Skip local VM commands. If AccessLint offers `voiceover_workers_list`, call it with `{}` to check existing pairings first. For an availability check, report the Macs and their status without opening a page. If only `voiceover_setup` is available, call it with `{}` for instructions. For an existing pairing, skip to step 4.
 
-Run `./scripts/screen-reader-lab local setup` in an interactive terminal with a TTY. If unavailable, give the user the quoted command to run in Terminal. Setup creates or reuses `accesslint-voiceover-local`, installs the matching worker, enables Safari WebDriver and starts VoiceOver in the guest. Use `./scripts/screen-reader-lab local setup --preview` only when the user requests live preview.
+1. For a new pairing, guide the user to the app ZIP under **Assets** in [Screen Reader Lab for Mac](https://github.com/AccessLint/screen-reader-lab-mac/releases/latest). Open the app, choose **Download** and complete the [guest approvals](#guest-approvals), including Screen Recording.
+2. Choose **Connect to AccessLint**, copy the code and choose **Open AccessLint**. Have the user enter the code only in AccessLint within ten minutes. Keep it out of chat. Choose a workspace, name the Mac and approve the requested websites, one per line. A full URL matches literally, including the trailing slash. A bare host such as `example.com` covers HTTPS on port 443 for that host alone.
+3. After **Connected to AccessLint**, keep the Mac awake and the virtual Mac signed in. For **Waiting for DNS**, the Mac is paired. Wait a few minutes and choose **Check Again**.
+4. Connect the assistant with OAuth using the same AccessLint account and workspace. API keys cannot run VoiceOver sessions. For a new connection, use [assistant setup](https://app.accesslint.com/settings/voiceover_workers/chat) for ChatGPT or Claude. For Codex, use `codex mcp add accesslint --url https://mcp.accesslint.com/mcp`, then `codex mcp login accesslint` if sign-in did not start.
+5. Reconnect or start a new chat and check `voiceover_workers_list` for the named Mac and its availability. If it is missing, check the workspace in [Mac settings](https://app.accesslint.com/settings/voiceover_workers). If it is offline, make sure the Mac is awake and the virtual Mac is signed in.
 
-Guide the user through approvals inside the VM. The default guest username and password are both `admin`. Never request a password in chat or enter the Mac’s password in the guest.
+## Set up or update the local plugin
+
+Work in a local chat on the Mac. Check `uname -sm` for `Darwin arm64`. Resolve the [Screen Reader Lab CLI](../../scripts/screen-reader-lab) relative to this skill. Run commands from the plugin root. Quote the absolute launcher path in Terminal instructions. This launcher supports only `local`. Never install a separate CLI or enroll this VM with AccessLint.
+
+Run `./scripts/screen-reader-lab local setup` in an interactive terminal with a TTY. Closed stdin only checks permissions. If no TTY is available, give the user the quoted command for Terminal. Setup creates or reuses `accesslint-voiceover-local`, installs the matching worker, enables Safari WebDriver and verifies the VoiceOver cursor. Use `./scripts/screen-reader-lab local setup --preview` only for requested live preview.
+
+Allow up to five minutes for [guest approvals](#guest-approvals). If setup times out, resume with the same command. If setup asks to quit Safari, use Command-Q inside the guest. For other failures, report the specific error. Use `./scripts/screen-reader-lab local doctor` to check the worker and cursor without requesting permissions. Never replace a VM, remove desktop locks or run reset to bypass a failure.
+
+After an update or if the tools are unavailable, reconnect the plugin or start a new local chat. For VM startup timeouts, run `./scripts/screen-reader-lab local start` first.
+
+## Guest approvals
+
+Guide the user through permissions **inside the virtual Mac**. The default guest username and password are both `admin`. Never request a password in chat, enter the host password in the guest or change host permissions.
 
 1. Allow **AccessLint VoiceOver Observer** to control VoiceOver under **System Settings → Privacy & Security → Automation**.
 2. Grant the observer **Accessibility** access (**Device Control and Data Access** on macOS 27.2).
 3. If VoiceOver Utility opens, enable **General → Allow VoiceOver to be controlled with AppleScript**.
-4. Only for live preview, grant **Screen & System Audio Recording** in the guest.
-
-Allow up to five minutes for approvals. If setup times out, resume with the same command. If Safari blocks automation, ask the user to quit Safari with Command-Q in the guest. For other failures, report the specific error. Use `./scripts/screen-reader-lab local doctor` for diagnostics. Never replace a VM, remove desktop locks or run reset to bypass a failure.
+4. Grant **Screen & System Audio Recording** to the observer for hosted setup or when the local user requested live preview.
 
 ## Continue the requested task
 
-Setup verifies the worker and cursor access. After an update or if the tools are unavailable, reconnect the plugin or start a new local chat. For VM startup timeouts, run `./scripts/screen-reader-lab local start` first. If the user requested a page test, continue with the [VoiceOver skill](../voiceover/SKILL.md) and the requested URL. Only report speech and cleanup you actually observed.
+If the user requested a page test, continue with the [VoiceOver skill](../voiceover/SKILL.md) on the same connection. Only report checks you performed. An online Mac alone does not establish what VoiceOver announces.
