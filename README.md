@@ -42,9 +42,9 @@ The plugin runs [`@accesslint/mcp`](plugins/accesslint/.mcp.json) locally using 
 
 [Screen Reader Lab](plugins/screen-reader-lab/README.md) runs Safari and VoiceOver in a dedicated virtual machine on an Apple silicon Mac that supports a macOS 27 guest. The initial macOS download is about 32 GB.
 
-**Hosted MCP for ChatGPT, Claude or Codex.** [Pair a Mac with AccessLint](plugins/screen-reader-lab/README.md#use-a-paired-mac-through-accesslint), approve the websites you want to test and connect your assistant to the same workspace. You can chat from another computer.
+**Hosted MCP for ChatGPT, Claude or Codex.** [Pair a Mac with AccessLint](plugins/screen-reader-lab/README.md#use-a-paired-mac-through-accesslint), approve the websites you want to test and connect **Screen Reader Lab by AccessLint** to the same workspace. You can chat from another computer.
 
-> Use AccessLint to list my paired VoiceOver Macs and their availability without starting a session.
+> Use Screen Reader Lab by AccessLint to list my paired VoiceOver Macs and their availability. Do not start a session.
 
 **Local plugin for Codex or Claude Code.** Follow [guided setup](plugins/screen-reader-lab/README.md#guided-setup) on the Mac running the plugin. No AccessLint account is required. You can also [forward a development server](plugins/screen-reader-lab/README.md#test-a-local-development-server) to the VM.
 

@@ -3,18 +3,18 @@ name: setup
 description: Set up or troubleshoot Screen Reader Lab. Verify the local VoiceOver VM or help pair a Mac with AccessLint for hosted MCP testing in ChatGPT, Claude or Codex.
 ---
 
-Use the local instructions for this plugin and the standalone desktop ZIP. Use the hosted instructions when the user requests AccessLint’s hosted MCP, a paired Mac or Screen Reader Lab for Mac. Each uses its own VM. Never switch connections to resolve a failure.
+Use the local instructions for this plugin and the standalone desktop ZIP. Use the hosted instructions when the user requests **Screen Reader Lab by AccessLint**, hosted MCP, a paired Mac or Screen Reader Lab for Mac. Each uses its own VM. Never switch connections to resolve a failure.
 
 The Mac running Safari must support a macOS 27 guest on Apple silicon. Explain that creating a VM downloads about 32 GB and leaves the VM on disk. Wait for verified session cleanup before updating.
 
 ## Connect a Mac through AccessLint
 
-Use the Mac app for hosted setup and **Check for Updates…** for upgrades. Skip local VM commands. If AccessLint offers `voiceover_workers_list`, call it with `{}` to check existing pairings first. For an availability check, report the Macs and their status without opening a page. If only `voiceover_setup` is available, call it with `{}` for instructions. For an existing pairing, skip to step 4.
+Use the Mac app for hosted setup and **Check for Updates…** for upgrades. Skip local VM commands. If the hosted connector offers `voiceover_workers_list`, call it with `{}` to check existing pairings first. For an availability check, report the Macs and their status without opening a page. If only `voiceover_setup` is available, call it with `{}` for instructions. For an existing pairing, skip to step 4.
 
 1. For a new pairing, guide the user to the app ZIP under **Assets** in [Screen Reader Lab for Mac](https://github.com/AccessLint/screen-reader-lab-mac/releases/latest). Open the app, choose **Download** and complete the [guest approvals](#guest-approvals), including Screen Recording.
 2. Choose **Connect to AccessLint**, copy the code and choose **Open AccessLint**. Have the user enter the code only in AccessLint within ten minutes. Keep it out of chat. Choose a workspace, name the Mac and approve the requested websites, one per line. A full URL matches literally, including the trailing slash. A bare host such as `example.com` covers HTTPS on port 443 for that host alone.
 3. After **Connected to AccessLint**, keep the Mac awake and the virtual Mac signed in. For **Waiting for DNS**, the Mac is paired. Wait a few minutes and choose **Check Again**.
-4. Connect the assistant with OAuth using the same AccessLint account and workspace. API keys cannot run VoiceOver sessions. For a new connection, use [assistant setup](https://app.accesslint.com/settings/voiceover_workers/chat) for ChatGPT or Claude. For Codex, use `codex mcp add accesslint --url https://mcp.accesslint.com/mcp`, then `codex mcp login accesslint` if sign-in did not start.
+4. Connect the assistant with OAuth using the same AccessLint account and workspace. API keys cannot run VoiceOver sessions. For a new ChatGPT plugin or Claude connector, follow [assistant setup](https://app.accesslint.com/settings/voiceover_workers/chat) and use the name **Screen Reader Lab by AccessLint**. For Codex, use `codex mcp add accesslint --url https://mcp.accesslint.com/mcp`, then `codex mcp login accesslint` if sign-in did not start.
 5. Reconnect or start a new chat and check `voiceover_workers_list` for the named Mac and its availability. If it is missing, check the workspace in [Mac settings](https://app.accesslint.com/settings/voiceover_workers). If it is offline, make sure the Mac is awake and the virtual Mac is signed in.
 
 ## Set up or update the local plugin
