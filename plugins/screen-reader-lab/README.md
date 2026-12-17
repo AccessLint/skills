@@ -13,19 +13,21 @@ Chat can receive URLs, page text, speech and anything you type. Use synthetic te
 3. Under **Approved websites**, enter one address per line and choose **Approve**. To try the heading test below, include `https://www.accesslint.com/help/test-with-voiceover/` with its trailing slash. A full URL approves just that page. A bare host such as `example.com` approves all HTTPS pages on that host on port 443. Add subdomains separately.
 4. When you see **Connected to AccessLint**, choose **Set Up ChatGPT or Claude** or **Done**. You can also [set up chat on another computer](https://app.accesslint.com/settings/voiceover_workers/chat). Keep the Mac awake and the virtual Mac signed in.
 
-Use OAuth with `https://mcp.accesslint.com/mcp` and the same AccessLint account and workspace. For Codex, run the following command and sign in.
+Name the ChatGPT plugin or Claude connector **Screen Reader Lab by AccessLint**. Use OAuth with `https://mcp.accesslint.com/mcp` and the same AccessLint account and workspace. For Codex, run the following command and sign in.
 
 ```sh
 codex mcp add accesslint --url https://mcp.accesslint.com/mcp
 ```
 
-If Codex doesn’t start sign-in, run `codex mcp login accesslint`. Start a new chat and check the connection first. In ChatGPT, type `@` and select **AccessLint**.
+If Codex doesn’t start sign-in, run `codex mcp login accesslint`.
 
-> Use AccessLint to list my paired VoiceOver Macs and their availability without starting a session.
+Start a new chat. In ChatGPT, type `@` and select **Screen Reader Lab by AccessLint**. If you added the server under a different name, use that name in the prompts below.
+
+> Use Screen Reader Lab by AccessLint to list my paired VoiceOver Macs and their availability. Do not start a session.
 
 Once your Mac is online, try the approved page. If you paired several Macs, you can name one in the prompt.
 
-> Use AccessLint to open `https://www.accesslint.com/help/test-with-voiceover/` in Safari on my paired Mac. Use the VoiceOver rotor to list the first three headings in order. Close the session and confirm cleanup.
+> Use Screen Reader Lab by AccessLint to open `https://www.accesslint.com/help/test-with-voiceover/` in Safari on my paired Mac. Use the VoiceOver rotor to list the first three headings in order. Close the session and confirm cleanup.
 
 If only setup is available, check the workspace in [Mac settings](https://app.accesslint.com/settings/voiceover_workers) and reconnect your assistant. For a blocked page, check the exact URL against **Approved websites**. See the [VoiceOver testing guide](https://www.accesslint.com/help/test-with-voiceover/) for client setup and troubleshooting.
 
