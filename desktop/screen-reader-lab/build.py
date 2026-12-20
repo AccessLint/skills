@@ -13,13 +13,16 @@ import yaml
 desktop = Path(__file__).resolve().parent
 repo = desktop.parents[1]
 plugin = repo / 'plugins/screen-reader-lab'
-executable = {
-    'scripts/screen-reader-lab', 'guest/voiceover-worker',
-    'runtime/bun', 'runtime/tart.app/Contents/MacOS/tart',
+observer_paths = {
+    'guest/native/darwin-arm64/Screen Reader Lab observer.app/Contents/MacOS/voiceover-observer',
     'guest/native/darwin-arm64/AccessLint VoiceOver Observer.app/Contents/MacOS/voiceover-observer',
 }
+executable = observer_paths | {
+    'scripts/screen-reader-lab', 'guest/voiceover-worker',
+    'runtime/bun', 'runtime/tart.app/Contents/MacOS/tart',
+}
 shared_scripts = {'scripts/vm-cli.sh', 'scripts/screen-reader-lab'}
-required = executable | shared_scripts | {
+required = (executable - observer_paths) | shared_scripts | {
     'host/local.sh', 'host/managed-vm.sh', 'host/runtime-dependencies.json',
     'host/provision-tart.sh', 'host/bundled-worker.sh', 'host/install-worker.sh', 'host/session.html',
     'host/tart-mcp.cjs', 'guest/lib/worker.cjs', 'guest/native/send-key.applescript',
@@ -98,6 +101,8 @@ def assemble(runtime, checksum, target, development=False):
         check_entries(source)
         release = json.loads(source.read('release.json'))
         names = set(release['files'])
+        if len(observer_paths & names) != 1:
+            raise ValueError('Expected one Screen Reader Lab observer executable')
         if not required <= names or names | {'release.json'} != set(source.namelist()):
             raise ValueError('Missing or unexpected runtime files')
         for name, expected in release['files'].items():

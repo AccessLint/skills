@@ -5,7 +5,7 @@ description: Set up or troubleshoot Screen Reader Lab. Verify the local VoiceOve
 
 Use the local instructions for this plugin and the standalone desktop ZIP. Use the hosted instructions when the user requests **Screen Reader Lab by AccessLint**, hosted MCP, a paired Mac or Screen Reader Lab for Mac. Each uses its own VM. Never switch connections to resolve a failure.
 
-The Mac running Safari must support a macOS 27 guest on Apple silicon. Explain that creating a VM downloads about 32 GB and leaves the VM on disk. Wait for verified session cleanup before updating.
+The host must be an Apple silicon Mac running macOS 26 or later. Explain that creating a VM downloads about 27 GB of macOS Tahoe and leaves the VM on disk. Wait for verified session cleanup before updating.
 
 ## Connect a Mac through AccessLint
 
@@ -31,8 +31,8 @@ After an update or if the tools are unavailable, reconnect the plugin or start a
 
 Guide the user through permissions **inside the virtual Mac**. The default guest username and password are both `admin`. Never request a password in chat, enter the host password in the guest or change host permissions.
 
-1. Allow **AccessLint VoiceOver Observer** to control VoiceOver under **System Settings → Privacy & Security → Automation**.
-2. Grant the observer **Accessibility** access (**Device Control and Data Access** on macOS 27.2).
+1. Allow **Screen Reader Lab observer** to control VoiceOver under **System Settings → Privacy & Security → Automation**. Older versions list it as **AccessLint VoiceOver Observer**.
+2. In **Privacy & Security → Accessibility**, turn on the observer. If prompted, allow **Device Control and Data Access**.
 3. If VoiceOver Utility opens, enable **General → Allow VoiceOver to be controlled with AppleScript**.
 4. Grant **Screen & System Audio Recording** to the observer for hosted setup or when the local user requested live preview.
 
