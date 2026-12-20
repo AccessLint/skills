@@ -1,6 +1,6 @@
 # Screen Reader Lab
 
-Check what VoiceOver announces as you navigate a website in Safari. Safari and VoiceOver run in a dedicated virtual machine on an Apple silicon Mac that supports a macOS 27 guest. The initial macOS download is about 32 GB.
+Check what VoiceOver announces as you navigate a website in Safari. Safari and VoiceOver run in a dedicated virtual machine on an Apple silicon Mac running macOS 26 or later. The initial macOS Tahoe download is about 27 GB.
 
 Choose [hosted MCP](#use-a-paired-mac-through-accesslint) to use a paired Mac from ChatGPT, Claude or Codex. Choose the [local plugin](#install-from-the-accesslint-marketplace) to test directly on your Mac with Codex or Claude Code, including development servers. Each option sets up its own VM. You only need one.
 
@@ -33,7 +33,7 @@ If only setup is available, check the workspace in [Mac settings](https://app.ac
 
 ## Install from the AccessLint marketplace
 
-The local plugin works without Xcode, an AccessLint account or a tunnel. For a standalone local installation, download the [desktop beta](https://github.com/AccessLint/skills/releases/tag/screen-reader-lab-v0.6.4) and follow the instructions in the ZIP.
+The local plugin works without Xcode, an AccessLint account or a tunnel. For a standalone local installation, download the [desktop beta](https://github.com/AccessLint/skills/releases/tag/screen-reader-lab-v0.6.5) and follow the instructions in the ZIP.
 
 **Codex**
 
@@ -61,7 +61,7 @@ Choose the [setup skill](skills/setup/SKILL.md) after installation or ask in a n
 
 For manual setup, run `./scripts/screen-reader-lab local setup` in Terminal from the installed plugin directory. The setup skill can give you the full path. Setup installs the matching worker in `accesslint-voiceover-local`, verifies the VoiceOver cursor and leaves the VM running.
 
-Complete the [guest approvals](https://github.com/AccessLint/screen-reader-lab/blob/main/packages/screen-reader-lab-runtime/README.md#grant-permissions-in-the-vm) inside the VM. Allow **AccessLint VoiceOver Observer** to control VoiceOver, grant Accessibility access and enable AppleScript control in VoiceOver Utility if prompted. Never enter your Mac’s password in the guest. For live preview, run `./scripts/screen-reader-lab local setup --preview` and approve Screen Recording in the guest.
+Complete the [guest approvals](https://github.com/AccessLint/screen-reader-lab/blob/main/packages/screen-reader-lab-runtime/README.md#grant-permissions-in-the-vm) inside the VM. Allow **Screen Reader Lab observer** to control VoiceOver, grant Accessibility access and enable AppleScript control in VoiceOver Utility if prompted. Older versions list the app as **AccessLint VoiceOver Observer**. Never enter your Mac’s password in the guest. For live preview, run `./scripts/screen-reader-lab local setup --preview` and approve Screen Recording in the guest.
 
 Repeat setup to resume after an interruption. If the MCP tools were unavailable during setup, reconnect the plugin or start a new chat once setup finishes.
 

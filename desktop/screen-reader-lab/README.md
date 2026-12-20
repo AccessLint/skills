@@ -1,12 +1,12 @@
 # Screen Reader Lab for desktop
 
-Test a website in Safari with VoiceOver inside a dedicated macOS virtual machine. Use a local chat on an Apple silicon Mac that supports a macOS 27 guest. The plugin includes the server, JavaScript runtime, CLI and worker.
+Test a website in Safari with VoiceOver inside a dedicated macOS virtual machine. Use a local chat on an Apple silicon Mac running macOS 26 or later. The plugin includes the server, JavaScript runtime, CLI and worker.
 
 This ZIP runs the local plugin. To use a paired Mac through AccessLint, follow the separate [hosted setup guide](https://www.accesslint.com/help/test-with-voiceover/).
 
 ## First use
 
-Ask “Set up Screen Reader Lab on this Mac and check the VoiceOver cursor.” The [setup skill](skills/setup/SKILL.md) guides you through the guest permissions. Setup requires an interactive terminal. Creating a new VM downloads a 32 GB macOS image. The working VM, permissions and guest data persist after a session closes.
+Ask “Set up Screen Reader Lab on this Mac and check the VoiceOver cursor.” The [setup skill](skills/setup/SKILL.md) guides you through the guest permissions. Setup requires an interactive terminal. Creating a new VM downloads about 27 GB for macOS Tahoe. The working VM, permissions and guest data persist after a session closes.
 
 From the extracted plugin directory, run these commands one at a time.
 
