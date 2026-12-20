@@ -46,10 +46,12 @@ codex plugin add screen-reader-lab@accesslint
 
 ```sh
 claude plugin marketplace add AccessLint/skills
-claude plugin install screen-reader-lab@accesslint
+claude plugin install screen-reader-lab-local@accesslint
 ```
 
 If you already added the marketplace, refresh it before installation with `codex plugin marketplace upgrade accesslint` or `claude plugin marketplace update accesslint`.
+
+If you installed the local plugin as `screen-reader-lab@accesslint`, refresh the marketplace and run `claude plugin list`. Claude Code can migrate the old name. If `screen-reader-lab-local@accesslint` is missing, run the install command above. Confirm the local name before adding the hosted plugin. The Codex plugin name stays the same.
 
 The first launch downloads the 64 MB desktop ZIP and verifies its SHA-256. This can happen when your client discovers the MCP tools or when you run setup. Codex and Claude Code share the verified runtime under `~/Library/Application Support/AccessLint/ScreenReaderLab/runtimes/`. Tool discovery leaves the VM alone.
 
