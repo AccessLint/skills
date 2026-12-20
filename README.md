@@ -19,7 +19,7 @@ codex plugin add screen-reader-lab@accesslint
 ```sh
 claude plugin marketplace add AccessLint/skills
 claude plugin install accesslint@accesslint
-claude plugin install screen-reader-lab@accesslint
+claude plugin install screen-reader-lab-local@accesslint
 ```
 
 For other agents, run `npx skills add AccessLint/skills` to select individual skills. Configure any required MCP servers separately.

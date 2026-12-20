@@ -14,14 +14,22 @@ const commands = ['mcp.json', '.mcp.json'].map(file => {
   return [command, ...args]
 })
 
-test('both marketplaces ship the same version and use the plugin launcher', () => {
-  const version = json('plugin.json').version
-  const listing = file => json(file).plugins.find(entry => entry.name === 'screen-reader-lab')
-  const claude = listing('../../.claude-plugin/marketplace.json')
-  assert.equal(claude.version, version)
-  assert.equal(json('.claude-plugin/plugin.json').version, version)
-  assert.equal(claude.source, './plugins/screen-reader-lab')
-  assert.equal(listing('../../.agents/plugins/marketplace.json').source.path, claude.source)
+test('Claude renames the local plugin and Codex keeps its original ID', () => {
+  const codex = json('plugin.json')
+  const claude = json('.claude-plugin/plugin.json')
+  const marketplace = json('../../.claude-plugin/marketplace.json')
+  const listing = marketplace.plugins.find(entry => entry.name === claude.name)
+  const agent = json('../../.agents/plugins/marketplace.json').plugins.find(entry => entry.name === codex.name)
+  assert.equal(codex.name, 'screen-reader-lab')
+  assert.equal(claude.name, 'screen-reader-lab-local')
+  assert.equal(marketplace.renames['screen-reader-lab'], claude.name)
+  assert.equal(listing.version, codex.version)
+  assert.equal(claude.version, codex.version)
+  assert.equal(listing.source, './plugins/screen-reader-lab')
+  assert.equal(agent.source.path, listing.source)
+})
+
+test('both marketplaces use the plugin launcher', () => {
   assert.deepEqual(commands, [
     ['./scripts/screen-reader-lab', 'local', 'mcp'],
     ['${CLAUDE_PLUGIN_ROOT}/scripts/screen-reader-lab', 'local', 'mcp']
