@@ -33,7 +33,7 @@ If only setup is available, check the workspace in [Mac settings](https://app.ac
 
 ## Install from the AccessLint marketplace
 
-The local plugin works without Xcode, an AccessLint account or a tunnel. For a standalone local installation, download the [desktop beta](https://github.com/AccessLint/skills/releases/tag/screen-reader-lab-v0.6.5) and follow the instructions in the ZIP.
+The local plugin includes the setup and VoiceOver skills. It works without Xcode, an AccessLint account or a tunnel.
 
 **Codex**
 
@@ -53,7 +53,7 @@ If you already added the marketplace, refresh it before installation with `codex
 
 If you installed the local plugin as `screen-reader-lab@accesslint`, refresh the marketplace and run `claude plugin list`. Claude Code can migrate the old name. If `screen-reader-lab-local@accesslint` is missing, run the install command above. Confirm the local name before adding the hosted plugin. The Codex plugin name stays the same.
 
-The first launch downloads the 64 MB desktop ZIP and verifies its SHA-256. This can happen when your client discovers the MCP tools or when you run setup. Codex and Claude Code share the verified runtime under `~/Library/Application Support/AccessLint/ScreenReaderLab/runtimes/`. Tool discovery leaves the VM alone.
+The first launch downloads the 64 MB runtime and verifies its SHA-256. This can happen when your client discovers the MCP tools or when you run setup. Codex and Claude Code share the verified runtime under `~/Library/Application Support/AccessLint/ScreenReaderLab/runtimes/`. Tool discovery leaves the VM alone.
 
 ## Guided setup
 

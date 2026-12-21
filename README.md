@@ -22,8 +22,6 @@ claude plugin install accesslint@accesslint
 claude plugin install screen-reader-lab-local@accesslint
 ```
 
-For other agents, run `npx skills add AccessLint/skills` to select individual skills. Configure any required MCP servers separately.
-
 ## AccessLint
 
 > Check the checkout page at http://localhost:3000/checkout for keyboard and focus issues.
@@ -36,6 +34,8 @@ For other agents, run `npx skills add AccessLint/skills` to select individual sk
 | [`accessibility-fix`](plugins/accesslint/skills/accessibility-fix/SKILL.md) | Fix reported issues and rerun the checks. |
 | [`accessibility-diff`](plugins/accesslint/skills/accessibility-diff/SKILL.md) | See which issues a change introduced or resolved. |
 
+For other agents, install these five accessibility skills with `npx skills@latest add AccessLint/skills --skill 'accessibility-*'`. Configure the required MCP servers separately.
+
 The plugin runs [`@accesslint/mcp`](plugins/accesslint/.mcp.json) locally using Node.js and `npx`. For interactive checks, connect a browser MCP server such as Chrome DevTools. The [evaluation guide](plugins/accesslint/skills/shared/methodology.md) explains which findings need human review.
 
 ## Screen Reader Lab
@@ -46,9 +46,11 @@ The plugin runs [`@accesslint/mcp`](plugins/accesslint/.mcp.json) locally using 
 
 > Use AccessLint to list my paired VoiceOver Macs and their availability. Do not start a session.
 
-**Local plugin for Codex or Claude Code.** Follow [guided setup](plugins/screen-reader-lab/README.md#guided-setup) on the Mac running the plugin. No AccessLint account is required. You can also [forward a development server](plugins/screen-reader-lab/README.md#test-a-local-development-server) to the VM.
+**Local plugin for Codex or Claude Code.** [Install the plugin](plugins/screen-reader-lab/README.md#install-from-the-accesslint-marketplace) and follow [guided setup](plugins/screen-reader-lab/README.md#guided-setup) on your Mac. No AccessLint account is required. You can also [forward a development server](plugins/screen-reader-lab/README.md#test-a-local-development-server) to the VM.
 
 > Use Screen Reader Lab to open https://example.com/ with VoiceOver. Read the current item, move forward once and tell me what changed. Close the session and confirm cleanup.
+
+If you installed Screen Reader Lab’s `setup` or `voiceover` skill separately, switch to one of the options above and remove the standalone copies. Those files contain instructions only. They can’t connect to VoiceOver on their own.
 
 ## License
 

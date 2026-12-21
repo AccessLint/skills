@@ -1,9 +1,11 @@
 ---
 name: setup
 description: Set up or troubleshoot Screen Reader Lab. Verify the local VoiceOver VM or help pair a Mac with AccessLint for hosted MCP testing in ChatGPT, Claude or Codex.
+metadata:
+  internal: true
 ---
 
-Use the local instructions for this plugin and the standalone desktop ZIP. Use the hosted instructions when the user requests **Screen Reader Lab by AccessLint**, hosted MCP, a paired Mac or Screen Reader Lab for Mac. Each uses its own VM. Never switch connections to resolve a failure.
+Use the local instructions for this plugin. Use the hosted instructions when the user requests **Screen Reader Lab by AccessLint**, hosted MCP, a paired Mac or Screen Reader Lab for Mac. Each uses its own VM. Never switch connections to resolve a failure.
 
 The host must be an Apple silicon Mac running macOS 26 or later. Explain that creating a VM downloads about 27 GB of macOS Tahoe and leaves the VM on disk. Wait for verified session cleanup before updating.
 

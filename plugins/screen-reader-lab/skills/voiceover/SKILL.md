@@ -1,6 +1,8 @@
 ---
 name: voiceover
 description: Run a VoiceOver test in Safari when the user asks for Screen Reader Lab or AccessLint. Read the cursor, check announcements, browse the rotor and test controls locally or on a paired Mac.
+metadata:
+  internal: true
 ---
 
 ## Choose the connection
