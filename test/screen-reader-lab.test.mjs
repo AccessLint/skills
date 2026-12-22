@@ -80,6 +80,11 @@ test('help, version and invalid commands stay offline', t => {
     assert.equal(reply.status, 0, reply.stderr)
     assert.match(reply.stdout, /screen-reader-lab/)
   }
+  for (const action of ['setup', 'reset']) {
+    const reply = run(launcher, 'local', action, '--help')
+    assert.equal(reply.status, 0, reply.stderr)
+    assert.match(reply.stdout, /--no-preview/)
+  }
   for (const args of [[], ['mcp'], ['setup'], ['hosted', 'connect'], ['local'], ['local', 'mcp', '--preview']]) {
     const reply = run(launcher, ...args)
     assert.equal(reply.status, 2, reply.stderr)
@@ -99,6 +104,9 @@ test('discovery and setup share one verified download and preserve stdio', t => 
   rmSync(archive)
   assert.equal(run(...commands[1]).stdout, 'local\nmcp\n')
   assert.equal(run(launcher, 'local', 'setup', '--preview').stdout, 'local\nsetup\n--preview\n')
+  for (const action of ['setup', 'reset']) {
+    assert.equal(run(launcher, 'local', action, '--no-preview').stdout, `local\n${action}\n--no-preview\n`)
+  }
   const requests = readFileSync(join(home, 'requests'), 'utf8').trim().split('\n')
   assert.equal(requests.length, 1)
   assert.match(requests[0], /https:\/\/github\.com\/AccessLint\/skills\/releases\/download\/screen-reader-lab-v([\d.]+)\/screen-reader-lab-\1\.zip/)

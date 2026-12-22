@@ -23,7 +23,9 @@ Use the Mac app for hosted setup and **Check for Updates…** for upgrades. Skip
 
 Work in a local chat on the Mac. Check `uname -sm` for `Darwin arm64`. Resolve the [Screen Reader Lab CLI](../../scripts/screen-reader-lab) relative to this skill. Run commands from the plugin root. Quote the absolute launcher path in Terminal instructions. This launcher supports only `local`. Never install a separate CLI or enroll this VM with AccessLint.
 
-Run `./scripts/screen-reader-lab local setup` in an interactive terminal with a TTY. Closed stdin only checks permissions. If no TTY is available, give the user the quoted command for Terminal. Setup creates or reuses `accesslint-voiceover-local`, installs the matching worker, enables Safari WebDriver and verifies the VoiceOver cursor. Use `./scripts/screen-reader-lab local setup --preview` only for requested live preview.
+Explain that setup requests Screen Recording access for live preview by default without capturing any frames. Run `./scripts/screen-reader-lab local setup`. If the user wants to skip Screen Recording, add `--no-preview` on each run. This leaves any existing approval in place.
+
+Setup creates or reuses `accesslint-voiceover-local`, installs the matching worker, enables Safari WebDriver and verifies the VoiceOver cursor. On a new VM, it turns off automatic webpage reading and tries to configure guest permissions even with closed stdin. If setup reports missing access, repeat the same command in an interactive terminal. If no TTY is available, give the user the quoted command for Terminal.
 
 Allow up to five minutes for [guest approvals](#guest-approvals). If setup times out, resume with the same command. If setup asks to quit Safari, use Command-Q inside the guest. For other failures, report the specific error. Use `./scripts/screen-reader-lab local doctor` to check the worker and cursor without requesting permissions. Never replace a VM, remove desktop locks or run reset to bypass a failure.
 
@@ -31,12 +33,12 @@ After an update or if the tools are unavailable, reconnect the plugin or start a
 
 ## Guest approvals
 
-Guide the user through permissions **inside the virtual Mac**. The default guest username and password are both `admin`. Never request a password in chat, enter the host password in the guest or change host permissions.
+Guide the user through only the permissions setup requests **inside the virtual Mac**. The default guest username and password are both `admin`. Never request a password in chat, enter the host password in the guest or change host permissions.
 
 1. Allow **Screen Reader Lab observer** to control VoiceOver under **System Settings → Privacy & Security → Automation**. Older versions list it as **AccessLint VoiceOver Observer**.
 2. In **Privacy & Security → Accessibility**, turn on the observer. If prompted, allow **Device Control and Data Access**.
 3. If VoiceOver Utility opens, enable **General → Allow VoiceOver to be controlled with AppleScript**.
-4. Grant **Screen & System Audio Recording** to the observer for hosted setup or when the local user requested live preview.
+4. Grant **Screen & System Audio Recording** to the observer unless the local user chose `--no-preview`.
 
 ## Continue the requested task
 
