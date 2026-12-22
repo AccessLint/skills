@@ -6,7 +6,9 @@ Install the [local plugin from the AccessLint marketplace](https://github.com/Ac
 
 ## First use
 
-Ask “Set up Screen Reader Lab on this Mac and check the VoiceOver cursor.” The [setup skill](skills/setup/SKILL.md) guides you through the guest permissions. Setup requires an interactive terminal. Creating a new VM downloads about 27 GB for macOS Tahoe. The working VM, permissions and guest data persist after a session closes.
+Ask “Set up Screen Reader Lab on this Mac and check the VoiceOver cursor.” The [setup skill](skills/setup/SKILL.md) guides you through the guest permissions. Creating a new VM downloads about 27 GB for macOS Tahoe. The working VM, permissions and guest data persist after a session closes.
+
+By default, setup checks Screen Recording access for live preview without capturing any frames. To skip that permission, add `--no-preview` to `local setup`. This leaves any previous approval in place.
 
 For manual setup, run these commands one at a time from the installed plugin directory.
 
@@ -15,11 +17,13 @@ For manual setup, run these commands one at a time from the installed plugin dir
 ./scripts/screen-reader-lab local doctor
 ```
 
-For optional live preview, run `./scripts/screen-reader-lab local setup --preview` and grant Screen Recording inside the guest. Never enter your Mac’s password in the VM. Keep personal data out of it.
+Setup tries to configure permissions automatically on a new VM. If it reports missing access, repeat the setup command in Terminal and complete the requested approvals inside the VM. Never enter your Mac’s password in the VM. Keep personal data out of it.
 
 ## Run a test
 
 Ask “Open my test page with VoiceOver, read the heading, move forward once and confirm cleanup.” Supply a reachable HTTP or HTTPS URL. Use synthetic test data. The site receives browser requests. Chat can receive the URL, page text, speech and text you type. The optional preview displays the guest test window. [Privacy policy](https://www.accesslint.com/privacy/#screen-reader-lab)
+
+Let the worker open Safari and keep its window in front inside the VM. The worker tracks the window by ID and preserves the page title.
 
 For a host development server, run `./scripts/screen-reader-lab local forward 3000` in another terminal and use `http://127.0.0.1:3000/` in the guest. Substitute the desired port. Stop forwarding with Ctrl-C.
 

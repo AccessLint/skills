@@ -58,7 +58,7 @@
       "displayName": "Screen Reader Lab",
       "source": "./plugins/screen-reader-lab",
       "description": "Set up a local macOS VM and test websites in Safari with VoiceOver on an Apple silicon Mac.",
-      "version": "0.6.5",
+      "version": "0.6.6",
       "author": {
         "name": "AccessLint",
         "url": "https://accesslint.com"

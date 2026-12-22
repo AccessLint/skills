@@ -61,9 +61,11 @@ Choose the [setup skill](skills/setup/SKILL.md) after installation or ask in a n
 
 > Set up Screen Reader Lab on this Mac and check the VoiceOver cursor.
 
+By default, setup requests Screen Recording access for live preview without capturing any frames. Add `--no-preview` to skip that permission on each run. This leaves any previous approval in place.
+
 For manual setup, run `./scripts/screen-reader-lab local setup` in Terminal from the installed plugin directory. The setup skill can give you the full path. Setup installs the matching worker in `accesslint-voiceover-local`, verifies the VoiceOver cursor and leaves the VM running.
 
-Complete the [guest approvals](https://github.com/AccessLint/screen-reader-lab/blob/main/packages/screen-reader-lab-runtime/README.md#grant-permissions-in-the-vm) inside the VM. Allow **Screen Reader Lab observer** to control VoiceOver, grant Accessibility access and enable AppleScript control in VoiceOver Utility if prompted. Older versions list the app as **AccessLint VoiceOver Observer**. Never enter your Mac’s password in the guest. For live preview, run `./scripts/screen-reader-lab local setup --preview` and approve Screen Recording in the guest.
+On a new VM, setup tries to configure VoiceOver and grant the observer access automatically. Complete any remaining [guest approvals](https://github.com/AccessLint/screen-reader-lab/blob/main/packages/screen-reader-lab-runtime/README.md#grant-permissions-in-the-vm) inside the VM when prompted. Never enter your Mac’s password in the guest.
 
 Repeat setup to resume after an interruption. If the MCP tools were unavailable during setup, reconnect the plugin or start a new chat once setup finishes.
 
@@ -77,7 +79,9 @@ For the local plugin, run `./scripts/screen-reader-lab local setup` from the upd
 
 > Use Screen Reader Lab to open https://example.com/ in Safari. Read the current item, move forward once and report the cursor text and any announcement separately. Close the session and confirm cleanup.
 
-The local plugin runs `./scripts/screen-reader-lab local mcp` over stdio. Give the [VoiceOver skill](skills/voiceover/SKILL.md) an HTTP or HTTPS URL the guest can reach. Keep Safari in the foreground inside the VM. Wait for verified cleanup before testing another page. If your client shows **Watch live**, **Stop preview** ends screen sharing and leaves the session open.
+The local plugin runs `./scripts/screen-reader-lab local mcp` over stdio. Give the [VoiceOver skill](skills/voiceover/SKILL.md) an HTTP or HTTPS URL the guest can reach. Let the worker open Safari and keep its window in front inside the VM. The worker tracks the window by ID and preserves the page title. If your client shows **Watch live**, **Stop preview** ends screen sharing and leaves the session open.
+
+When the session reports the `navigate` capability, you can ask to open another page on the same site in the current tab. Wait for verified cleanup before starting another session.
 
 When the session lists the `rotor` capability, try the following request.
 
