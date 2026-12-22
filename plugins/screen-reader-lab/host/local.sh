@@ -1,7 +1,7 @@
 umask 077
 
-version=0.6.5
-sha256=4cdbf589b36b2b8da0a9876543d5d3b11b2e24442b4b16b773c3047f3bdabe38
+version=0.6.6
+sha256=c29da38bb0ef88c2e65c17c76eaee337b6ee91b803b2e2ca65baa961867257d2
 source "$root/scripts/vm-cli.sh"
 
 vm_version() {
