@@ -1,39 +1,33 @@
 # Screen Reader Lab
 
-Check what VoiceOver announces as you navigate a website in Safari. Safari and VoiceOver run in a dedicated virtual machine on an Apple silicon Mac running macOS 26 or later. The initial macOS Tahoe download is about 27 GB.
-
-Choose [hosted MCP](#use-a-paired-mac-through-accesslint) to use a paired Mac from ChatGPT, Claude or Codex. Choose the [local plugin](#install-from-the-accesslint-marketplace) to test directly on your Mac with Codex or Claude Code, including development servers. Each option sets up its own VM. You only need one.
+Check what VoiceOver announces as you navigate a website in Safari. The [local plugin](#install-from-the-accesslint-marketplace) runs on your Mac for both public websites and development servers. To use a temporary Mac instead, [set up GitHub Actions](#use-github-actions).
 
 Chat can receive URLs, page text, speech and anything you type. Use synthetic test data. Keep passwords and other secrets out of URLs and forms. Activating a control can navigate or submit a form.
 
-## Use a paired Mac through AccessLint
+## Use GitHub Actions
 
-1. Download the app ZIP under **Assets** in the [latest Screen Reader Lab for Mac release](https://github.com/AccessLint/screen-reader-lab-mac/releases/latest). Unzip it, open the app and choose **Download**. Grant permissions inside the virtual Mac, including Screen Recording.
-2. Choose **Connect to AccessLint**, copy the code and choose **Open AccessLint**. Enter the code in AccessLint within ten minutes. Keep it out of chat. Choose a workspace and name the Mac.
-3. Under **Approved websites**, enter one address per line and choose **Approve**. To try the heading test below, include `https://www.accesslint.com/help/test-with-voiceover/` with its trailing slash. A full URL approves just that page. A bare host such as `example.com` approves all HTTPS pages on that host on port 443. Add subdomains separately.
-4. When you see **Connected to AccessLint**, choose **Set Up ChatGPT or Claude** or **Done**. You can also [set up chat on another computer](https://app.accesslint.com/settings/voiceover_workers/chat). Keep the Mac awake and the virtual Mac signed in.
+You can run tests from any computer. Each confirmed launch starts a temporary Mac in a selected GitHub repository and uses the repository owner’s GitHub Actions minutes. Charges may apply.
 
-Name the ChatGPT plugin or Claude connector **Screen Reader Lab by AccessLint**. Use OAuth with `https://mcp.accesslint.com/mcp` and the same AccessLint account and workspace. For Codex, run the following command and sign in.
+1. [Connect ChatGPT, Claude or Codex](https://www.accesslint.com/help/test-with-voiceover/#connect-your-assistant) to **Screen Reader Lab by AccessLint** with OAuth at `https://mcp.accesslint.com/mcp`. Sign in to the repository owner’s AccessLint workspace. In Claude Code, you can use the [hosted plugin](https://github.com/AccessLint/screen-reader-lab/tree/main/plugins/screen-reader-lab).
+2. Ask “Set up Screen Reader Lab for OWNER/REPO.” Replace `OWNER/REPO` with your GitHub repository. Follow the [GitHub Actions guide](https://www.accesslint.com/help/test-with-voiceover/#github-actions) if you need to connect GitHub or add the workflow. Review any workflow changes before merging, then check setup again.
+3. [Approve the public HTTPS page](https://app.accesslint.com/settings/voiceover_workers) in that workspace. A full URL matches just that page, including its trailing slash. A bare host such as `example.com` covers HTTPS on that host alone. Approve redirect destinations too.
+4. Ask for a test. Check the exact destination and repository before confirming one launch.
+
+> Use Screen Reader Lab on a temporary Mac in OWNER/REPO. Open https://www.accesslint.com/help/test-with-voiceover/ in Safari. Use the VoiceOver rotor to list the first three headings in order. Close the session and confirm cleanup.
+
+For Codex, add the hosted connection in Terminal and sign in.
 
 ```sh
 codex mcp add accesslint --url https://mcp.accesslint.com/mcp
 ```
 
-If Codex doesn’t start sign-in, run `codex mcp login accesslint`.
+If sign-in doesn’t start, run `codex mcp login accesslint`. Start a new chat to check the connection.
 
-Start a new chat. In ChatGPT, type `@` and select **Screen Reader Lab by AccessLint** or the name you chose during setup. In your prompts, you can use either **Screen Reader Lab** or **AccessLint**.
-
-> Use AccessLint to list my paired VoiceOver Macs and their availability. Do not start a session.
-
-Once your Mac is online, try the approved page. If you paired several Macs, you can name one in the prompt.
-
-> Use Screen Reader Lab to open `https://www.accesslint.com/help/test-with-voiceover/` in Safari on my paired Mac. Use the VoiceOver rotor to list the first three headings in order. Close the session and confirm cleanup.
-
-If only setup is available, check the workspace in [Mac settings](https://app.accesslint.com/settings/voiceover_workers) and reconnect your assistant. For a blocked page, check the exact URL against **Approved websites**. See the [VoiceOver testing guide](https://www.accesslint.com/help/test-with-voiceover/) for client setup and troubleshooting.
+> Check Screen Reader Lab setup for OWNER/REPO. Do not start a session.
 
 ## Install from the AccessLint marketplace
 
-The local plugin includes the setup and VoiceOver skills. It works without Xcode, an AccessLint account or a tunnel.
+On an Apple silicon Mac running macOS 26 or later, [install Tart](https://tart.run/quick-start/) and make sure your assistant can find `tart` on its `PATH`. The local plugin includes setup and VoiceOver skills. You can test without an AccessLint account.
 
 **Codex**
 
@@ -51,37 +45,56 @@ claude plugin install screen-reader-lab-local@accesslint
 
 If you already added the marketplace, refresh it before installation with `codex plugin marketplace upgrade accesslint` or `claude plugin marketplace update accesslint`.
 
-If you installed the local plugin as `screen-reader-lab@accesslint`, refresh the marketplace and run `claude plugin list`. Claude Code can migrate the old name. If `screen-reader-lab-local@accesslint` is missing, run the install command above. Confirm the local name before adding the hosted plugin. The Codex plugin name stays the same.
+## Local setup
 
-The first launch downloads the 64 MB runtime and verifies its SHA-256. This can happen when your client discovers the MCP tools or when you run setup. Codex and Claude Code share the verified runtime under `~/Library/Application Support/AccessLint/ScreenReaderLab/runtimes/`. Tool discovery leaves the VM alone.
+You can start with no VM. After [installing the plugin](#install-from-the-accesslint-marketplace), choose the [setup skill](skills/setup/SKILL.md#local-setup) in a local chat or ask your assistant.
 
-## Guided setup
+> Set up the local Screen Reader Lab plugin on this Mac and check the VoiceOver cursor.
 
-Choose the [setup skill](skills/setup/SKILL.md) after installation or ask in a new local chat.
+If your assistant asks for a pairing code, workspace or approved website, it has selected the hosted connection. Choose the local plugin’s `screen-reader-lab-local` server and repeat the request. Local setup works before the server is connected.
 
-> Set up Screen Reader Lab on this Mac and check the VoiceOver cursor.
+For a marketplace install, build the local template once. The desktop ZIP includes the guest tools and builds the template automatically, so you can [start setup](#start-the-vm) directly.
 
-By default, setup requests Screen Recording access for live preview without capturing any frames. Add `--no-preview` to skip that permission on each run. This leaves any previous approval in place.
+### Build the local template
 
-For manual setup, run `./scripts/screen-reader-lab local setup` in Terminal from the installed plugin directory. The setup skill can give you the full path. Setup installs the matching worker in `accesslint-voiceover-local`, verifies the VoiceOver cursor and leaves the VM running.
+Follow the [Tart recipe](https://github.com/AccessLint/screen-reader-lab/blob/f1b4ae5fa11c960be6d13183adb66cd86bee6269/packages/screen-reader-lab-runtime/tart/README.md) at the matching commit. Download `screen-reader-lab-guest-darwin-arm64.zip` and its `.zip.sha256` file from the [signed guest release](https://github.com/AccessLint/screen-reader-lab/releases/tag/screen-reader-lab-guest-f1b4ae5fa11c960be6d13183adb66cd86bee6269). Use the matching release checkout on the host Mac.
 
-On a new VM, setup tries to configure VoiceOver and grant the observer access automatically. Complete any remaining [guest approvals](https://github.com/AccessLint/screen-reader-lab/blob/main/packages/screen-reader-lab-runtime/README.md#grant-permissions-in-the-vm) inside the VM when prompted. Never enter your Mac’s password in the guest.
+```sh
+git clone --depth 1 --branch screen-reader-lab-guest-f1b4ae5fa11c960be6d13183adb66cd86bee6269 https://github.com/AccessLint/screen-reader-lab.git
+cd screen-reader-lab
+mkdir -p tmp/guest
+```
 
-Repeat setup to resume after an interruption. If the MCP tools were unavailable during setup, reconnect the plugin or start a new chat once setup finishes.
+Put both downloaded files in `tmp/guest/` and run the build from the repository root. The first build downloads about 27 GB of macOS Tahoe and creates a 50 GB virtual disk.
 
-## Updates
+```sh
+bash packages/screen-reader-lab-runtime/tart/build.sh --local tmp/guest/screen-reader-lab-guest-darwin-arm64.zip
+```
 
-Close any active session and wait for verified cleanup. For a paired Mac, open Screen Reader Lab for Mac and choose **Check for Updates…**. Follow the app’s prompts.
+Follow the [guest prompts](skills/setup/SKILL.md#guest-approvals) inside the VM for Automation, Accessibility and VoiceOver AppleScript control. Keep `screen-reader-lab-local-template` unpaired. Only **Watch live** requests Screen Recording.
 
-For the local plugin, run `./scripts/screen-reader-lab local setup` from the updated plugin directory to install the matching worker in the managed VM. Complete any new permission prompts in the guest, then reconnect Screen Reader Lab. Run `./scripts/screen-reader-lab local doctor` to check the worker and cursor.
+### Start the VM
 
-## Test a page
+Run these commands from the installed plugin directory on your Mac. The setup skill can give you the full path.
 
-> Use Screen Reader Lab to open https://example.com/ in Safari. Read the current item, move forward once and report the cursor text and any announcement separately. Close the session and confirm cleanup.
+```sh
+./scripts/screen-reader-lab local setup
+./scripts/screen-reader-lab local doctor
+```
 
-The local plugin runs `./scripts/screen-reader-lab local mcp` over stdio. Give the [VoiceOver skill](skills/voiceover/SKILL.md) an HTTP or HTTPS URL the guest can reach. Let the worker open Safari and keep its window in front inside the VM. The worker tracks the window by ID and preserves the page title. If your client shows **Watch live**, **Stop preview** ends screen sharing and leaves the session open.
+On first use, setup creates `lab-local` from the template. It starts the VM with clipboard sharing and audio passthrough disabled and runs `screen-reader-lab authorize` inside it. Complete any remaining approvals in the guest. On a blank desktop, open a Finder window so VoiceOver has an item to read. The doctor command should print “The observer can read the VoiceOver cursor.” It requests no permissions.
 
-When the session reports the `navigate` capability, you can ask to open another page on the same site in the current tab. Wait for verified cleanup before starting another session.
+Keep `lab-local` running, signed in and unpaired. For later sessions, run `./scripts/screen-reader-lab local start` first. If the tools are unavailable, reconnect the plugin or start a new local chat once the VM is ready.
+
+## Test a page locally
+
+> Use the local Screen Reader Lab plugin to open https://example.com/ in Safari. Read the current item, move forward once and report the cursor text and any announcement separately. Close the session and confirm cleanup.
+
+Both clients run `./scripts/screen-reader-lab local mcp`, which connects to the running guest with `tart exec -i lab-local /usr/local/bin/screen-reader-lab stdio`. Give the [VoiceOver skill](skills/voiceover/SKILL.md) an HTTP or HTTPS URL the guest can reach. Keep Safari in the foreground inside the VM. Wait for verified cleanup before starting another session.
+
+Only **Watch live** requests Screen Recording. For preview, allow **Screen Reader Lab observer** in **Privacy & Security → Screen & System Audio Recording** inside the VM. Bring Safari back to the front and choose **Watch live** again. If a prompt ended the session, verify cleanup and open a new session first. **Stop preview** ends screen sharing and leaves the session open. You can deny or revoke access and still use text commands.
+
+When the session lists the `navigate` capability, you can ask to visit another page on the same site in the same tab.
 
 When the session lists the `rotor` capability, try the following request.
 
@@ -93,12 +106,29 @@ When the session reports the `act` capability, you can also test controls and te
 
 VoiceOver activates the web item under its cursor. Safari types into the focused field. The local worker can follow links within the starting site in the original tab.
 
-If your client times out during VM startup, run `./scripts/screen-reader-lab local start` and reconnect. Run `./scripts/screen-reader-lab local stop` after cleanup to shut down the working VM. Removing the plugin leaves the runtime, VM and guest data on disk.
+After verified cleanup, run `./scripts/screen-reader-lab local stop` to shut down the VM. Removing the plugin leaves the template, VM and guest data on disk.
 
 ## Test a local development server
 
-Run `./scripts/screen-reader-lab local forward 3000` in a separate terminal from the plugin directory, substituting your port. Leave it running and ask the agent to test `http://127.0.0.1:3000/`. Press Ctrl-C after cleanup to stop forwarding.
+Enable **Remote Login** inside the guest. From the plugin directory on the host, run `./scripts/screen-reader-lab local forward 3000` in a separate Terminal, substituting your port. Verify the guest’s SSH host key on the first connection. Enter any guest password only in Terminal. Leave forwarding active and ask the assistant to test `http://127.0.0.1:3000/`. Press Ctrl-C after cleanup to stop forwarding.
+
+## Pair a Tart VM with AccessLint
+
+To use your own Mac through the hosted connector, follow the [Tart recipe](https://github.com/AccessLint/screen-reader-lab/blob/main/packages/screen-reader-lab-runtime/tart/README.md) on an Apple silicon Mac. Install Tart and build a clean `screen-reader-lab-template` with the guest tools. Keep the template unpaired so future clones start without credentials.
+
+**On the host Mac**, clone the template once and start the VM.
+
+```sh
+tart clone screen-reader-lab-template lab
+tart run --no-clipboard --no-audio lab
+```
+
+In [AccessLint settings](https://app.accesslint.com/settings/voiceover_workers), select the same workspace as your assistant and save **Approved websites**.
+
+**Inside the `lab` VM**, open Terminal and run `screen-reader-lab connect`. Enter the eight-character code only in AccessLint under **Connect a Mac** and approve the Mac. Leave this Terminal open while the worker runs in the foreground. In a second guest Terminal, run `screen-reader-lab doctor` to verify the connection.
+
+Keep the host awake and guest signed in. Name your paired Mac when requesting a test. Once all sessions have closed and cleanup is verified, press Ctrl-C in the guest Terminal running `connect`, then run `tart stop lab` on the host.
 
 ## Licensing
 
-The MIT license applies to AccessLint’s own Screen Reader Lab code. Bundled tools retain their own licenses. See the `licenses/` directory in the desktop ZIP for third-party notices.
+AccessLint’s Screen Reader Lab code is MIT licensed. Bundled tools retain their own licenses. See the `licenses/` directory in the guest ZIP for third-party notices.

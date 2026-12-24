@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "screen-reader-lab",
-  "version": "0.6.6",
-  "description": "Set up a local macOS VM and test websites in Safari with VoiceOver on an Apple silicon Mac.",
+  "version": "0.7.0",
+  "description": "Test websites in Safari with VoiceOver in a local VM using Tart installed on your Apple silicon Mac.",
   "author": {
     "name": "AccessLint",
     "url": "https://accesslint.com"
@@ -23,7 +23,7 @@
         "displayName": "Screen Reader Lab",
         "developerName": "AccessLint",
         "shortDescription": "Test Safari with VoiceOver",
-        "longDescription": "Test websites in Safari with VoiceOver inside a dedicated local VM. Navigate headings, activate controls and type sample text. Requires an Apple silicon Mac running macOS 26 or later. First setup downloads a macOS image and requires permissions inside the VM.",
+        "longDescription": "Navigate headings, activate controls and type sample text in Safari with VoiceOver. Install Tart on an Apple silicon Mac running macOS 26 or later. Guided setup prepares the lab-local VM and walks you through VoiceOver permissions inside it. Only Watch live requests Screen Recording.",
         "privacyPolicyURL": "https://www.accesslint.com/privacy/#screen-reader-lab",
         "supportURL": "https://www.accesslint.com/help/",
         "websiteURL": "https://github.com/AccessLint/skills/tree/main/plugins/screen-reader-lab",
@@ -32,8 +32,8 @@
           "Interactive"
         ],
         "defaultPrompt": [
-          "Set up Screen Reader Lab on this Mac and check the VoiceOver cursor.",
-          "Ask which page to test with VoiceOver, then read the first item, move forward and confirm cleanup."
+          "Set up the local Screen Reader Lab plugin on this Mac and check the VoiceOver cursor.",
+          "Use the local Screen Reader Lab plugin. Ask which page to test with VoiceOver, then read the first item, move forward and confirm cleanup."
         ],
         "logo": "./assets/icon.svg",
         "composerIcon": "./assets/icon.svg"

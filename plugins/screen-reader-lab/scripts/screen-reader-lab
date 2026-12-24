@@ -1,24 +1,15 @@
 #!/bin/bash
 set -euo pipefail
-export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export PATH="/usr/bin:/bin:/usr/sbin:/sbin:$PATH:/opt/homebrew/bin:/usr/local/bin"
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 
-if [[ -f "$root/host/local.sh" ]]; then
-  mode=local
-elif [[ -f "$root/host/hosted.sh" ]]; then
-  mode=hosted
-else
-  echo 'Missing Screen Reader Lab runtime. Reinstall Screen Reader Lab.' >&2
-  exit 1
-fi
-
 case "${1:-}" in
-  "$mode") shift ;;
+  local) shift ;;
   -h|--help|--version) ;;
   *)
-    echo "Usage: ./scripts/screen-reader-lab $mode COMMAND [options]" >&2
-    echo "Run ./scripts/screen-reader-lab $mode --help for commands." >&2
+    echo 'Usage: ./scripts/screen-reader-lab local COMMAND [options]' >&2
+    echo 'Run ./scripts/screen-reader-lab local --help for commands.' >&2
     exit 2
     ;;
 esac
-source "$root/host/$mode.sh"
+source "$root/host/local.sh"

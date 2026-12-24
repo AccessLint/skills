@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
-    "screen-reader-lab": {
+    "screen-reader-lab-local": {
       "type": "stdio",
       "command": "./scripts/screen-reader-lab",
       "args": ["local", "mcp"]
