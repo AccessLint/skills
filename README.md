@@ -4,14 +4,13 @@
 
 ## Install
 
-Add the marketplace once. Run the install command for either plugin or both. For VoiceOver in ChatGPT or on a paired Mac, skip ahead to [Screen Reader Lab](#screen-reader-lab).
+For VoiceOver, start with [Screen Reader Lab on GitHub Actions](#screen-reader-lab). To install the AccessLint accessibility skills, add the marketplace and install the plugin for your assistant.
 
 ### Codex
 
 ```sh
 codex plugin marketplace add AccessLint/skills
 codex plugin add accesslint@accesslint
-codex plugin add screen-reader-lab@accesslint
 ```
 
 ### Claude Code
@@ -19,7 +18,6 @@ codex plugin add screen-reader-lab@accesslint
 ```sh
 claude plugin marketplace add AccessLint/skills
 claude plugin install accesslint@accesslint
-claude plugin install screen-reader-lab-local@accesslint
 ```
 
 ## AccessLint
@@ -40,18 +38,20 @@ The plugin runs [`@accesslint/mcp`](plugins/accesslint/.mcp.json) locally using 
 
 ## Screen Reader Lab
 
-[Screen Reader Lab](plugins/screen-reader-lab/README.md) runs Safari and VoiceOver in a dedicated virtual machine on an Apple silicon Mac running macOS 26 or later. The initial macOS Tahoe download is about 27 GB.
+**Start with a GitHub-hosted macOS runner.** [Connect ChatGPT, Claude or Codex to AccessLint](plugins/screen-reader-lab/README.md#use-github-actions) and approve a public HTTPS page. You can use any computer. Replace `OWNER/REPO` with your GitHub repository.
 
-**Hosted MCP for ChatGPT, Claude or Codex.** [Pair a Mac with AccessLint](plugins/screen-reader-lab/README.md#use-a-paired-mac-through-accesslint), approve the websites you want to test and connect **Screen Reader Lab by AccessLint** to the same workspace. You can chat from another computer and use either **Screen Reader Lab** or **AccessLint** in your prompts.
+> Check Screen Reader Lab setup for OWNER/REPO. Do not start a session.
 
-> Use AccessLint to list my paired VoiceOver Macs and their availability. Do not start a session.
+Confirm the repository and URL before each launch. Tests use the repository owner’s GitHub Actions minutes and may incur charges.
 
-**Local plugin for Codex or Claude Code.** [Install the plugin](plugins/screen-reader-lab/README.md#install-from-the-accesslint-marketplace) and follow [guided setup](plugins/screen-reader-lab/README.md#guided-setup) on your Mac. No AccessLint account is required. You can also [forward a development server](plugins/screen-reader-lab/README.md#test-a-local-development-server) to the VM.
+> Use Screen Reader Lab on a temporary Mac in OWNER/REPO to open https://example.com/ with VoiceOver. Read the current item, move forward once and tell me what changed. Close the session and confirm cleanup.
 
-> Use Screen Reader Lab to open https://example.com/ with VoiceOver. Read the current item, move forward once and tell me what changed. Close the session and confirm cleanup.
+**For local sites or text entry**, install [Tart](https://tart.run/quick-start/) and the [local plugin](plugins/screen-reader-lab/README.md#install-from-the-accesslint-marketplace) for Codex or Claude Code on an Apple silicon Mac running macOS 26 or later. [Local setup](plugins/screen-reader-lab/README.md#local-setup) prepares the `lab-local` VM and walks you through VoiceOver permissions inside it. Only **Watch live** requests Screen Recording. You can [forward a development server](plugins/screen-reader-lab/README.md#test-a-local-development-server) and test without an AccessLint account.
+
+To use your Mac from another device, [pair a separate Tart VM with AccessLint](plugins/screen-reader-lab/README.md#pair-a-tart-vm-with-accesslint).
 
 If you installed Screen Reader Lab’s `setup` or `voiceover` skill separately, switch to one of the options above and remove the standalone copies. Those files contain instructions only. They can’t connect to VoiceOver on their own.
 
 ## License
 
-AccessLint’s code is MIT licensed. Bundled dependencies retain their own licenses.
+AccessLint’s code is MIT licensed. Third-party dependencies retain their own licenses.

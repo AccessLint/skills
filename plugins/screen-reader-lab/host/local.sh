@@ -1,76 +1,116 @@
 umask 077
-
-version=0.6.6
-sha256=c29da38bb0ef88c2e65c17c76eaee337b6ee91b803b2e2ca65baa961867257d2
+export TART_NO_AUTO_PRUNE=1
 source "$root/scripts/vm-cli.sh"
 
 vm_version() {
   local plugin
-  if ! plugin=$(/usr/bin/plutil -extract version raw -expect string -o - "$root/plugin.json" 2>/dev/null) || [[ -z "$plugin" ]]; then
-    echo 'screen-reader-lab --version: Missing plugin version. Reinstall Screen Reader Lab.' >&2
-    exit 1
-  fi
-  echo "screen-reader-lab plugin $plugin (ZIP $version)"
+  plugin=$(/usr/bin/plutil -extract version raw -expect string -o - "$root/plugin.json")
+  echo "screen-reader-lab plugin $plugin"
 }
 
 parse_local_cli "$@"
-runtimes="$HOME/Library/Application Support/AccessLint/ScreenReaderLab/runtimes"
-runtime="$runtimes/$sha256"
+action=$1
+vm=lab-local
+template=screen-reader-lab-local-template
+worker=/usr/local/bin/screen-reader-lab
 
-if [[ "$(uname -sm)" != "Darwin arm64" ]]; then
-  echo 'Screen Reader Lab requires an Apple silicon Mac.' >&2
+fail() {
+  echo "screen-reader-lab local $action: $*" >&2
   exit 1
+}
+
+[[ "$(uname -sm)" = 'Darwin arm64' ]] || fail 'Use an Apple silicon Mac.'
+command -v tart >/dev/null || fail 'Install Tart on this Mac and make it available on PATH.'
+if [[ "$action" = mcp ]]; then
+  exec tart exec -i "$vm" "$worker" stdio
 fi
 
-check_runtime() {
-  local path=$1
-  if [[ -L "$path" || ! -x "$path/scripts/screen-reader-lab" || ! -x "$path/runtime/bun" ||
-        ! -x "$path/runtime/tart.app/Contents/MacOS/tart" || ! -f "$path/host/local.sh" ||
-        ! -f "$path/host/tart-mcp.cjs" ]]; then
-    echo "Incomplete Screen Reader Lab runtime. Move \"$runtime\" aside and retry." >&2
-    exit 1
+prepare_template() {
+  if tart get "$template" >/dev/null 2>&1; then return; fi
+  local archive="$root/guest/screen-reader-lab-guest-darwin-arm64.zip"
+  if [[ ! -f "$archive" ]]; then
+    fail "Build $template with bash packages/screen-reader-lab-runtime/tart/build.sh --local PATH/TO/screen-reader-lab-guest-darwin-arm64.zip in the Screen Reader Lab repository, then retry setup."
+  fi
+  /bin/bash "$root/tart/build.sh" --local "$archive"
+}
+
+start_guest() {
+  local state logs pid deadline
+  state=$(tart get "$vm" --format json | /usr/bin/plutil -extract State raw -o - -) ||
+    fail "Run ./scripts/screen-reader-lab local setup to create $vm."
+  logs="$HOME/Library/Logs/AccessLint"
+  case "$state" in
+    stopped)
+      mkdir -p "$logs"
+      nohup tart run --no-clipboard --no-audio "$vm" </dev/null >>"$logs/$vm.log" 2>&1 &
+      pid=$!
+      ;;
+    running) ;;
+    *) fail "Cannot start $vm in state $state." ;;
+  esac
+  deadline=$((SECONDS + 180))
+  until [[ "$(tart exec "$vm" /usr/bin/stat -f %Su /dev/console 2>/dev/null)" = admin ]]; do
+    if [[ -n "${pid:-}" ]] && ! kill -0 "$pid" 2>/dev/null; then
+      fail "Tart stopped during startup. Check $logs/$vm.log."
+    fi
+    (( SECONDS < deadline )) || fail "Sign in to the admin desktop in $vm and retry."
+    sleep 2
+  done
+}
+
+require_local() {
+  if ! tart exec -i "$vm" /bin/sh -s -- "$action" <<'GUEST'
+set -eu
+root="$HOME/Library/Application Support/AccessLint/ScreenReaderLab"
+test "$(cat "$root/clone-mode")" = local
+test ! -e "$root/enrollment.json" && test ! -L "$root/enrollment.json" || exit 1
+case "$1" in
+  setup|reset|stop)
+    for path in "$root/desktop/desktop.lease" "$HOME/Library/Caches/com.accesslint.voiceover/desktop.lock"; do
+      test ! -e "$path" && test ! -L "$path" || exit 1
+    done
+    ;;
+esac
+GUEST
+  then
+    fail "Check that $vm is running, unpaired and set up with --local. Wait for verified session cleanup before setup, reset or shutdown."
   fi
 }
 
-install_runtime() (
-  mkdir -p "$runtimes"
-  lock="$runtimes/$sha256.lock"
-  deadline=$((SECONDS + 120))
-  until /usr/bin/shlock -p "$$" -f "$lock"; do
-    if [[ -e "$runtime" || -L "$runtime" ]]; then exit 0; fi
-    if (( SECONDS >= deadline )); then
-      echo 'Timed out waiting for the Screen Reader Lab download. Retry setup.' >&2
-      exit 1
+case "$action" in
+  setup|reset)
+    if [[ "$action" = reset ]] || ! tart get "$vm" >/dev/null 2>&1; then
+      prepare_template
+      if [[ "$action" = reset ]]; then
+        start_guest
+        require_local
+        tart stop "$vm"
+        backup="$vm-backup-$(date +%Y%m%d-%H%M%S)"
+        tart rename "$vm" "$backup"
+        echo "Saved the old VM as $backup."
+      fi
+      tart clone "$template" "$vm"
     fi
-    sleep 0.1
-  done
-  trap 'rm -f "$lock"' EXIT
-  if [[ -e "$runtime" || -L "$runtime" ]]; then exit 0; fi
-  staging=$(mktemp -d "$runtimes/.download.XXXXXXXX")
-  trap 'rm -rf "$staging"; rm -f "$lock"' EXIT
-  cd "$staging"
-  echo "Downloading Screen Reader Lab $version (64 MB)…" >&2
-  curl -q --proto '=https' --proto-redir '=https' -fsSL --retry 2 \
-    "https://github.com/AccessLint/skills/releases/download/screen-reader-lab-v$version/screen-reader-lab-$version.zip" \
-    -o runtime.zip || {
-    echo "screen-reader-lab local $1: Download failed. Check your connection and retry." >&2
-    exit 1
-  }
-  printf '%s  runtime.zip\n' "$sha256" | shasum -a 256 --status -c - || {
-    echo 'Screen Reader Lab failed checksum verification. Retry the download.' >&2
-    exit 1
-  }
-  unset UNZIP UNZIPOPT
-  unzip -q runtime.zip -d "$sha256" || {
-    echo "screen-reader-lab local $1: Extraction failed. Check available disk space and retry." >&2
-    exit 1
-  }
-  check_runtime "$sha256"
-  mv -n "$sha256" "$runtime"
-)
-
-if [[ ! -e "$runtime" && ! -L "$runtime" ]]; then
-  install_runtime "$1"
-fi
-check_runtime "$runtime"
-exec "$runtime/scripts/screen-reader-lab" local "$@"
+    start_guest
+    require_local
+    echo "Follow the VoiceOver prompts inside $vm. On an empty desktop, open a Finder window for the cursor check."
+    exec tart exec "$vm" "$worker" authorize
+    ;;
+  start) start_guest ;;
+  stop)
+    require_local
+    exec tart stop "$vm"
+    ;;
+  doctor)
+    require_local
+    exec tart exec "$vm" "$worker" verify
+    ;;
+  forward)
+    require_local
+    address=$(tart ip "$vm" --resolver=agent --wait=30)
+    [[ "$address" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] || fail "Could not get an IPv4 address for $vm."
+    echo "Enable Remote Login in $vm and verify the SSH host key. Press Ctrl-C to stop forwarding." >&2
+    exec /usr/bin/ssh -NT -F none -o ExitOnForwardFailure=yes -o ConnectTimeout=15 -o ServerAliveInterval=15 \
+      -R "127.0.0.1:$2:localhost:$2" "admin@$address"
+    ;;
+esac

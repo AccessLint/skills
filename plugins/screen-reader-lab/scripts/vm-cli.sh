@@ -1,8 +1,7 @@
 vm_usage() {
   case "${1:-}" in
-    setup|reset) echo "Usage: ./scripts/screen-reader-lab local $1 [--no-preview]" ;;
     forward) echo 'Usage: ./scripts/screen-reader-lab local forward PORT (1-65535)' ;;
-    doctor|start|stop|mcp) echo "Usage: ./scripts/screen-reader-lab local $1" ;;
+    setup|reset|doctor|start|stop|mcp) echo "Usage: ./scripts/screen-reader-lab local $1" ;;
     *) echo 'Usage: ./scripts/screen-reader-lab local COMMAND [options]'; echo 'Run ./scripts/screen-reader-lab local --help for commands.' ;;
   esac
 }
@@ -15,9 +14,9 @@ vm_help() {
       if [[ $1 = reset ]]; then
         echo 'Back up the VM and set up a fresh one.'
       else
-        echo 'Create or repair the local VM. Setup configures VoiceOver access inside the guest.'
+        echo 'Create or start lab-local from screen-reader-lab-local-template and follow the VoiceOver prompts inside the VM.'
       fi
-      echo 'Live preview access is included by default. Use --no-preview to skip Screen Recording permission.'
+      echo 'Only Watch live requests Screen Recording.'
       ;;
     doctor) echo 'Check the worker and VoiceOver without prompting.' ;;
     mcp) echo 'Serve the local MCP tools over standard input and output.' ;;
@@ -44,14 +43,14 @@ parse_local_cli() {
         cat <<'USAGE'
 Usage: ./scripts/screen-reader-lab local COMMAND [options]
 
-On the host Mac, run one of these commands from the plugin or runtime directory.
-  ./scripts/screen-reader-lab local setup [--no-preview]  Create or repair the local VM.
-  ./scripts/screen-reader-lab local doctor                Check the worker and VoiceOver without prompting.
-  ./scripts/screen-reader-lab local mcp                   Serve the local MCP tools over stdio.
-  ./scripts/screen-reader-lab local start                 Start the existing VM.
-  ./scripts/screen-reader-lab local stop                  Shut down after session cleanup.
-  ./scripts/screen-reader-lab local reset [--no-preview]  Back up the VM and set up a fresh one.
-  ./scripts/screen-reader-lab local forward PORT          Forward a development server to the guest.
+On the host Mac, install Tart and run these commands from the plugin directory.
+  ./scripts/screen-reader-lab local setup         Create or start lab-local and follow the VoiceOver prompts.
+  ./scripts/screen-reader-lab local doctor        Check the worker and VoiceOver without prompting.
+  ./scripts/screen-reader-lab local mcp           Connect to the running guest over stdio.
+  ./scripts/screen-reader-lab local start         Start the existing VM.
+  ./scripts/screen-reader-lab local stop          Shut down after session cleanup.
+  ./scripts/screen-reader-lab local reset         Back up the VM and set up a fresh clone.
+  ./scripts/screen-reader-lab local forward PORT  Forward a development server to the guest.
 
 Use ./scripts/screen-reader-lab local COMMAND --help for an example or --version for version information.
 USAGE
@@ -59,9 +58,8 @@ USAGE
       fi
       ;;
     --version) if [[ $# = 1 ]]; then vm_version; exit 0; fi ;;
-    setup|reset) if [[ $# = 1 || ( $# = 2 && ( $2 = --preview || $2 = --no-preview ) ) ]]; then return 0; fi ;;
     forward) if [[ $# = 2 && $2 =~ ^[1-9][0-9]{0,4}$ && $2 -le 65535 ]]; then return 0; fi ;;
-    start|stop|doctor|mcp) if [[ $# = 1 ]]; then return 0; fi ;;
+    setup|reset|start|stop|doctor|mcp) if [[ $# = 1 ]]; then return 0; fi ;;
   esac
   vm_usage "$action" >&2
   exit 2

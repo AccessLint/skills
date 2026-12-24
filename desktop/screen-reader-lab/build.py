@@ -1,5 +1,6 @@
 import argparse
 import hashlib
+import io
 import json
 import re
 import stat
@@ -13,23 +14,20 @@ import yaml
 desktop = Path(__file__).resolve().parent
 repo = desktop.parents[1]
 plugin = repo / 'plugins/screen-reader-lab'
-observer_paths = {
-    'guest/native/darwin-arm64/Screen Reader Lab observer.app/Contents/MacOS/voiceover-observer',
-    'guest/native/darwin-arm64/AccessLint VoiceOver Observer.app/Contents/MacOS/voiceover-observer',
+guest_name = 'screen-reader-lab-guest-darwin-arm64.zip'
+observer = 'guest/native/darwin-arm64/Screen Reader Lab observer.app/Contents'
+observer_executable = f'{observer}/MacOS/voiceover-observer'
+guest_executables = {'guest/voiceover-worker', 'runtime/bun', 'guest/bin/cloudflared', observer_executable}
+guest_files = guest_executables | {
+    'guest/lib/worker.cjs', 'guest/session.html', 'guest/native/send-key.applescript',
+    'guest/node_modules/tldts/dist/index.cjs.min.js', 'payload.sha256', 'licenses/AccessLint.txt',
+    'licenses/Bun.md', 'licenses/cloudflared.txt', f'{observer}/Info.plist', f'{observer}/_CodeSignature/CodeResources',
 }
-executable = observer_paths | {
-    'scripts/screen-reader-lab', 'guest/voiceover-worker',
-    'runtime/bun', 'runtime/tart.app/Contents/MacOS/tart',
-}
-shared_scripts = {'scripts/vm-cli.sh', 'scripts/screen-reader-lab'}
-required = (executable - observer_paths) | shared_scripts | {
-    'host/local.sh', 'host/managed-vm.sh', 'host/runtime-dependencies.json',
-    'host/provision-tart.sh', 'host/bundled-worker.sh', 'host/install-worker.sh', 'host/session.html',
-    'host/tart-mcp.cjs', 'guest/lib/worker.cjs', 'guest/native/send-key.applescript',
-    'guest/node_modules/tldts/dist/index.cjs.min.js', 'payload.sha256', 'licenses/Tart.txt',
-    'licenses/AccessLint.txt', 'licenses/Bun.md', 'runtime/tart.app/Contents/Info.plist',
-}
-roots = {'scripts', 'host', 'guest', 'runtime', 'licenses'}
+recipe = (
+    'tart/build.sh', 'tart/install.sh', 'tart/screen-reader-lab',
+    'deploy/runtime-dependencies.json', 'deploy/start-voiceover.sh', 'deploy/voiceover-preferences.sh',
+)
+executable = {'scripts/screen-reader-lab', 'tart/build.sh', 'tart/screen-reader-lab'}
 
 
 def sha(data):
@@ -40,8 +38,8 @@ def encoded(obj):
     return (json.dumps(obj, indent=2, ensure_ascii=False) + '\n').encode()
 
 
-def git(*args):
-    return subprocess.check_output(['git', *args], cwd=repo, text=True).strip()
+def git(directory, *args):
+    return subprocess.check_output(['git', *args], cwd=directory, text=True).strip()
 
 
 def check_entries(archive):
@@ -63,7 +61,11 @@ def check_entries(archive):
 
 
 def plugin_files():
-    shared = ('plugin.json', 'mcp.json', 'assets/icon.svg', 'skills/setup/SKILL.md', 'skills/voiceover/SKILL.md')
+    shared = (
+        'plugin.json', 'mcp.json', 'assets/icon.svg', 'skills/setup/SKILL.md', 'skills/voiceover/SKILL.md',
+        'skills/setup/references/hosted.md',
+        'scripts/screen-reader-lab', 'scripts/vm-cli.sh', 'host/local.sh',
+    )
     return {
         **{name: (plugin / name).read_bytes() for name in shared},
         'README.md': (desktop / 'README.md').read_bytes(),
@@ -82,47 +84,67 @@ def validate_plugin(files):
         raise ValueError('Unexpected desktop plugin manifest')
     servers = json.loads(files['mcp.json'])['mcpServers']
     launcher = {'type': 'stdio', 'command': './scripts/screen-reader-lab', 'args': ['local', 'mcp']}
-    if servers != {'screen-reader-lab': launcher}:
+    if servers != {'screen-reader-lab-local': launcher}:
         raise ValueError('Expected only the bundled stdio launcher')
     for name in ('setup', 'voiceover'):
         text = files[f'skills/{name}/SKILL.md'].decode()
         header, body = text.removeprefix('---\n').split('\n---\n', 1)
         metadata = yaml.safe_load(header)
         if (metadata['name'] != name or not metadata['description'] or not text.startswith('---\n')
-                or 'homebrew' in body.lower() or 'Cellar/' in body):
+                or not body.strip() or 'Cellar/' in body):
             raise ValueError(f'Invalid desktop skill {name}')
 
 
-def assemble(runtime, checksum, target, development=False):
-    if sha(runtime.read_bytes()) != checksum:
-        raise ValueError('The runtime does not match the pinned SHA-256')
-    files = plugin_files()
-    with zipfile.ZipFile(runtime) as source:
+def verify_guest(data):
+    with zipfile.ZipFile(io.BytesIO(data)) as source:
         check_entries(source)
         release = json.loads(source.read('release.json'))
-        names = set(release['files'])
-        if len(observer_paths & names) != 1:
-            raise ValueError('Expected one Screen Reader Lab observer executable')
-        if not required <= names or names | {'release.json'} != set(source.namelist()):
-            raise ValueError('Missing or unexpected runtime files')
-        for name, expected in release['files'].items():
-            if name != 'payload.sha256' and name.split('/')[0] not in roots:
-                raise ValueError(f'Unexpected runtime path {name}')
-            data = source.read(name)
-            if sha(data) != expected:
-                raise ValueError(f'Runtime checksum mismatch for {name}')
-            files[name] = data
-    for name in shared_scripts:
-        if files[name] != (plugin / name).read_bytes():
-            raise ValueError(f'Marketplace and runtime disagree on {name}')
-    if sha(files['payload.sha256']) != release['payload']:
-        raise ValueError('Guest payload digest mismatch')
+        hashes = release['files']
+        names = set(hashes)
+        extra = names - guest_files - {f'{observer}/CodeResources'}
+        if (names | {'release.json'} != set(source.namelist()) or not guest_files <= names
+                or any(not re.fullmatch(r'licenses/[@\w.-]+-\d[^/]*-(license|notice|copying)[^/]*\.txt',
+                                        name, re.I) for name in extra)):
+            raise ValueError('Missing or unexpected guest files')
+        for name, expected in hashes.items():
+            if sha(source.read(name)) != expected:
+                raise ValueError(f'Guest checksum mismatch for {name}')
+            if bool((source.getinfo(name).external_attr >> 16) & 0o111) != (name in guest_executables):
+                raise ValueError(f'Incorrect guest mode for {name}')
+        payload = ''.join(f'{hashes[name]}  {name}\n' for name in sorted(names)
+                          if name.startswith('guest/') or name == 'runtime/bun')
+        if (source.read('payload.sha256') != payload.encode() or hashes['payload.sha256'] != release['payload']
+                or hashes[observer_executable] != release['observer']):
+            raise ValueError('Guest payload digest mismatch')
+        return release
+
+
+def assemble(guest, checksum, target, runtime_repo, development=False):
+    data = guest.read_bytes()
+    if sha(data) != checksum:
+        raise ValueError('The guest ZIP does not match the pinned SHA-256')
+    sidecar = guest.with_suffix('.zip.sha256').read_bytes()
+    if guest.name != guest_name or sidecar != f'{checksum}  {guest_name}\n'.encode():
+        raise ValueError('Expected the matching guest ZIP and .zip.sha256 file')
+    release = verify_guest(data)
+    if git(runtime_repo, 'rev-parse', 'HEAD') != release['screenreaders']:
+        raise ValueError('Use the runtime checkout that produced the guest ZIP')
+    runtime = runtime_repo / 'packages/screen-reader-lab-runtime'
+    files = plugin_files()
     validate_plugin(files)
-    modified = bool(git('status', '--porcelain', '--', 'desktop', 'plugins/screen-reader-lab'))
-    if not development and (modified or release['modified'] or release['development']):
-        raise ValueError('Use clean revisions and a release runtime or pass --development')
-    release.update(skills=git('rev-parse', 'HEAD'), skillsModified=modified,
-                   runtimeSHA256=checksum, development=development)
+    for name in recipe:
+        path = runtime / name
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f'Expected a regular runtime file at {name}')
+        files[name] = path.read_bytes()
+    files[f'guest/{guest_name}'] = data
+    files[f'guest/{guest_name}.sha256'] = sidecar
+    modified = bool(git(repo, 'status', '--porcelain', '--', 'desktop', 'plugins/screen-reader-lab'))
+    runtime_modified = bool(git(runtime_repo, 'status', '--porcelain'))
+    if not development and (modified or runtime_modified or release['modified'] or release['development']):
+        raise ValueError('Use clean revisions and a release guest ZIP or pass --development')
+    release.update(skills=git(repo, 'rev-parse', 'HEAD'), skillsModified=modified,
+                   runtimeModified=runtime_modified, runtimeSHA256=checksum, development=development)
     release['files'] = {name: sha(data) for name, data in sorted(files.items())}
     files['release.json'] = encoded(release)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -130,7 +152,8 @@ def assemble(runtime, checksum, target, development=False):
         for name, data in sorted(files.items()):
             entry = zipfile.ZipInfo(name)
             entry.external_attr = (0o100755 if name in executable else 0o100644) << 16
-            archive.writestr(entry, data, compress_type=zipfile.ZIP_DEFLATED)
+            compression = zipfile.ZIP_STORED if name.endswith('.zip') else zipfile.ZIP_DEFLATED
+            archive.writestr(entry, data, compress_type=compression)
     if target.stat().st_size > 100_000_000:
         raise ValueError('Compressed ZIP exceeds 100 MB')
     with zipfile.ZipFile(target) as archive:
@@ -148,9 +171,10 @@ def assemble(runtime, checksum, target, development=False):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('runtime', type=Path)
+    parser.add_argument('guest', type=Path)
     parser.add_argument('target', type=Path)
     parser.add_argument('--sha256', required=True)
+    parser.add_argument('--runtime-repo', type=Path, required=True)
     parser.add_argument('--development', action='store_true')
     args = parser.parse_args()
-    assemble(args.runtime, args.sha256, args.target, args.development)
+    assemble(args.guest, args.sha256, args.target, args.runtime_repo, args.development)
