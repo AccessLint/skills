@@ -1,0 +1,10 @@
+{
+  "tart": {
+    "version": "2.43.0",
+    "archiveSha256": "5816bc7d7c292bea1255a0f6a394d3765b07fe776ed899cf8e8de4459a2c1411"
+  },
+  "template": {
+    "version": "0.7.0",
+    "archiveSha256": "8ff6f24e01e020e5df3a70e40cdb3339453f4c6bfd58a9b96c8162f2985b7c10"
+  }
+}

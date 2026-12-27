@@ -20,19 +20,11 @@ fail() {
 }
 
 [[ "$(uname -sm)" = 'Darwin arm64' ]] || fail 'Use an Apple silicon Mac.'
-command -v tart >/dev/null || fail 'Install Tart on this Mac and make it available on PATH.'
+source "$root/host/runtime.sh"
+use_bundled_tart
 if [[ "$action" = mcp ]]; then
   exec tart exec -i "$vm" "$worker" stdio
 fi
-
-prepare_template() {
-  if tart get "$template" >/dev/null 2>&1; then return; fi
-  local archive="$root/guest/screen-reader-lab-guest-darwin-arm64.zip"
-  if [[ ! -f "$archive" ]]; then
-    fail "Build $template with bash packages/screen-reader-lab-runtime/tart/build.sh --local PATH/TO/screen-reader-lab-guest-darwin-arm64.zip in the Screen Reader Lab repository, then retry setup."
-  fi
-  /bin/bash "$root/tart/build.sh" --local "$archive"
-}
 
 start_guest() {
   local state logs pid deadline
@@ -42,8 +34,10 @@ start_guest() {
   case "$state" in
     stopped)
       mkdir -p "$logs"
+      set -o monitor
       nohup tart run --no-clipboard --no-audio "$vm" </dev/null >>"$logs/$vm.log" 2>&1 &
       pid=$!
+      set +o monitor
       ;;
     running) ;;
     *) fail "Cannot start $vm in state $state." ;;
@@ -58,17 +52,30 @@ start_guest() {
   done
 }
 
-require_local() {
-  if ! tart exec -i "$vm" /bin/sh -s -- "$action" <<'GUEST'
+prepare_local() {
+  if ! tart exec -i "$vm" /bin/sh -s -- "$1" <<'GUEST'
 set -eu
 root="$HOME/Library/Application Support/AccessLint/ScreenReaderLab"
 test "$(cat "$root/clone-mode")" = local
 test ! -e "$root/enrollment.json" && test ! -L "$root/enrollment.json" || exit 1
+for path in "$root/desktop/desktop.lease" "$HOME/Library/Caches/com.accesslint.voiceover/desktop.lock"; do
+  if test -e "$path" || test -L "$path"; then
+    case "$1" in
+      doctor|forward) exit 0 ;;
+      *) exit 1 ;;
+    esac
+  fi
+done
 case "$1" in
-  setup|reset|stop)
-    for path in "$root/desktop/desktop.lease" "$HOME/Library/Caches/com.accesslint.voiceover/desktop.lock"; do
-      test ! -e "$path" && test ! -L "$path" || exit 1
-    done
+  setup|doctor)
+    test "$HOME" = /Users/admin || exit 0
+    front=$(/usr/bin/lsappinfo front) || exit 0
+    case "$(/usr/bin/lsappinfo info -only bundleID "$front")" in
+      *'"com.apple.finder"'|*'"com.apple.AccessibilityUIServer"')
+        /usr/bin/open -R "/System/Applications/Utilities/VoiceOver Utility.app" ||
+          echo "Open a Finder window in the virtual Mac for the cursor check." >&2
+        ;;
+    esac
     ;;
 esac
 GUEST
@@ -80,10 +87,10 @@ GUEST
 case "$action" in
   setup|reset)
     if [[ "$action" = reset ]] || ! tart get "$vm" >/dev/null 2>&1; then
-      prepare_template
+      if ! tart get "$template" >/dev/null 2>&1; then build_local_template; fi
       if [[ "$action" = reset ]]; then
         start_guest
-        require_local
+        prepare_local reset
         tart stop "$vm"
         backup="$vm-backup-$(date +%Y%m%d-%H%M%S)"
         tart rename "$vm" "$backup"
@@ -92,21 +99,21 @@ case "$action" in
       tart clone "$template" "$vm"
     fi
     start_guest
-    require_local
-    echo "Follow the VoiceOver prompts inside $vm. On an empty desktop, open a Finder window for the cursor check."
+    prepare_local setup
+    echo "Follow the VoiceOver prompts inside $vm."
     exec tart exec "$vm" "$worker" authorize
     ;;
   start) start_guest ;;
   stop)
-    require_local
+    prepare_local stop
     exec tart stop "$vm"
     ;;
   doctor)
-    require_local
+    prepare_local doctor
     exec tart exec "$vm" "$worker" verify
     ;;
   forward)
-    require_local
+    prepare_local forward
     address=$(tart ip "$vm" --resolver=agent --wait=30)
     [[ "$address" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] || fail "Could not get an IPv4 address for $vm."
     echo "Enable Remote Login in $vm and verify the SSH host key. Press Ctrl-C to stop forwarding." >&2

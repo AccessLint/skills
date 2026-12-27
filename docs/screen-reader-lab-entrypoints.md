@@ -14,9 +14,11 @@ The [Codex](../plugins/screen-reader-lab/mcp.json) and [Claude Code](../plugins/
 ./scripts/screen-reader-lab local mcp
 ```
 
-The [launcher](../plugins/screen-reader-lab/scripts/screen-reader-lab) uses Tart installed on the host. Both clients require a running `lab-local` VM. The launcher connects over stdio with `tart exec -i lab-local /usr/local/bin/screen-reader-lab stdio`.
+The [launcher](../plugins/screen-reader-lab/scripts/screen-reader-lab) uses a private copy of Tart 2.43.0. The marketplace plugin downloads and verifies it on first use. The desktop ZIP bundles Tart, the template recipe and the guest tools. Both clients connect to the running `lab-local` VM over stdio with `tart exec -i lab-local /usr/local/bin/screen-reader-lab stdio`. Tool discovery leaves the VM alone.
 
-[Local setup](../plugins/screen-reader-lab/README.md#local-setup) reuses `lab-local` or clones `screen-reader-lab-local-template`. If both are missing, marketplace users build the template with the Tart recipe and matching guest ZIP. The desktop ZIP includes the recipe and guest archive. The launcher starts the VM with clipboard sharing and audio passthrough disabled and runs `screen-reader-lab authorize` inside it. Only **Watch live** requests Screen Recording. For a server on the host, use [local port forwarding](../plugins/screen-reader-lab/README.md#test-a-local-development-server).
+[Local setup](../plugins/screen-reader-lab/README.md#local-setup) reuses `lab-local` or creates it from `screen-reader-lab-local-template`. If both are missing, the marketplace launcher downloads and verifies the recipe and signed guest tools. Both distributions build the template automatically with `--local`.
+
+The launcher starts the VM with clipboard sharing and audio passthrough disabled and runs `screen-reader-lab authorize` inside it. Only **Watch live** requests Screen Recording. For a server on the host, use [local port forwarding](../plugins/screen-reader-lab/README.md#test-a-local-development-server).
 
 ## Skill discovery
 

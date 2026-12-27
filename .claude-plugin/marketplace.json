@@ -57,8 +57,8 @@
       "name": "screen-reader-lab-local",
       "displayName": "Screen Reader Lab",
       "source": "./plugins/screen-reader-lab",
-      "description": "Set up a local macOS VM and test websites in Safari with VoiceOver on an Apple silicon Mac.",
-      "version": "0.7.0",
+      "description": "Test websites in Safari with VoiceOver on an Apple silicon Mac. The plugin bundles Tart and sets up a local VM.",
+      "version": "0.7.1",
       "author": {
         "name": "AccessLint",
         "url": "https://accesslint.com"

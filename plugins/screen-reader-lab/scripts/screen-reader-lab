@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-export PATH="/usr/bin:/bin:/usr/sbin:/sbin:$PATH:/opt/homebrew/bin:/usr/local/bin"
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 
 case "${1:-}" in

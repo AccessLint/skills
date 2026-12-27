@@ -27,7 +27,7 @@ If sign-in doesn’t start, run `codex mcp login accesslint`. Start a new chat t
 
 ## Install from the AccessLint marketplace
 
-On an Apple silicon Mac running macOS 26 or later, [install Tart](https://tart.run/quick-start/) and make sure your assistant can find `tart` on its `PATH`. The local plugin includes setup and VoiceOver skills. You can test without an AccessLint account.
+Use an Apple silicon Mac running macOS 26 or later. The local plugin includes the setup and VoiceOver skills and provides its own copy of Tart. You can start without a VM, a separate Tart installation or an AccessLint account.
 
 **Codex**
 
@@ -43,46 +43,32 @@ claude plugin marketplace add AccessLint/skills
 claude plugin install screen-reader-lab-local@accesslint
 ```
 
-If you already added the marketplace, refresh it before installation with `codex plugin marketplace upgrade accesslint` or `claude plugin marketplace update accesslint`.
+If you already added the marketplace, refresh it before installation with `codex plugin marketplace upgrade accesslint` or `claude plugin marketplace update accesslint`. See the [changelog](CHANGELOG.md) for release notes.
 
 ## Local setup
 
-You can start with no VM. After [installing the plugin](#install-from-the-accesslint-marketplace), choose the [setup skill](skills/setup/SKILL.md#local-setup) in a local chat or ask your assistant.
+After [installing the plugin](#install-from-the-accesslint-marketplace), choose the [setup skill](skills/setup/SKILL.md#local-setup) in a local chat or ask your assistant.
 
 > Set up the local Screen Reader Lab plugin on this Mac and check the VoiceOver cursor.
 
 If your assistant asks for a pairing code, workspace or approved website, it has selected the hosted connection. Choose the local plugin’s `screen-reader-lab-local` server and repeat the request. Local setup works before the server is connected.
 
-For a marketplace install, build the local template once. The desktop ZIP includes the guest tools and builds the template automatically, so you can [start setup](#start-the-vm) directly.
+On first use, the marketplace plugin downloads and verifies a private copy of Tart 2.43.0. It stores Tart under `~/Library/Application Support/AccessLint/ScreenReaderLab/runtimes/`. Setup reuses `lab-local` if it exists. Otherwise, it creates the VM from `screen-reader-lab-local-template`.
 
-### Build the local template
-
-Follow the [Tart recipe](https://github.com/AccessLint/screen-reader-lab/blob/f1b4ae5fa11c960be6d13183adb66cd86bee6269/packages/screen-reader-lab-runtime/tart/README.md) at the matching commit. Download `screen-reader-lab-guest-darwin-arm64.zip` and its `.zip.sha256` file from the [signed guest release](https://github.com/AccessLint/screen-reader-lab/releases/tag/screen-reader-lab-guest-f1b4ae5fa11c960be6d13183adb66cd86bee6269). Use the matching release checkout on the host Mac.
-
-```sh
-git clone --depth 1 --branch screen-reader-lab-guest-f1b4ae5fa11c960be6d13183adb66cd86bee6269 https://github.com/AccessLint/screen-reader-lab.git
-cd screen-reader-lab
-mkdir -p tmp/guest
-```
-
-Put both downloaded files in `tmp/guest/` and run the build from the repository root. The first build downloads about 27 GB of macOS Tahoe and creates a 50 GB virtual disk.
-
-```sh
-bash packages/screen-reader-lab-runtime/tart/build.sh --local tmp/guest/screen-reader-lab-guest-darwin-arm64.zip
-```
-
-Follow the [guest prompts](skills/setup/SKILL.md#guest-approvals) inside the VM for Automation, Accessibility and VoiceOver AppleScript control. Keep `screen-reader-lab-local-template` unpaired. Only **Watch live** requests Screen Recording.
+If both are missing, setup builds the template automatically. The marketplace plugin downloads and verifies the template files and signed guest tools. The desktop ZIP already includes those files and Tart. The first build downloads about 27 GB of macOS Tahoe and creates a 50 GB virtual disk.
 
 ### Start the VM
 
-Run these commands from the installed plugin directory on your Mac. The setup skill can give you the full path.
+For manual setup, run these commands one at a time from the installed plugin directory on your Mac. The setup skill can give you the full path.
 
 ```sh
 ./scripts/screen-reader-lab local setup
 ./scripts/screen-reader-lab local doctor
 ```
 
-On first use, setup creates `lab-local` from the template. It starts the VM with clipboard sharing and audio passthrough disabled and runs `screen-reader-lab authorize` inside it. Complete any remaining approvals in the guest. On a blank desktop, open a Finder window so VoiceOver has an item to read. The doctor command should print “The observer can read the VoiceOver cursor.” It requests no permissions.
+Setup starts the VM with clipboard sharing and audio passthrough disabled. Follow the [prompts inside the virtual Mac](skills/setup/SKILL.md#guest-approvals) for Automation, Accessibility and VoiceOver AppleScript control. Only **Watch live** requests Screen Recording.
+
+On a blank desktop, setup and `local doctor` select VoiceOver Utility in Finder so VoiceOver has an item to read. The doctor command should print “The observer can read the VoiceOver cursor.” It requests no permissions.
 
 Keep `lab-local` running, signed in and unpaired. For later sessions, run `./scripts/screen-reader-lab local start` first. If the tools are unavailable, reconnect the plugin or start a new local chat once the VM is ready.
 
@@ -131,4 +117,4 @@ Keep the host awake and guest signed in. Name your paired Mac when requesting a 
 
 ## Licensing
 
-AccessLint’s Screen Reader Lab code is MIT licensed. Bundled tools retain their own licenses. See the `licenses/` directory in the guest ZIP for third-party notices.
+AccessLint’s Screen Reader Lab code is MIT licensed. Bundled tools retain their own licenses. The marketplace plugin keeps Tart’s `LICENSE` beside `tart.app` in the cache. The desktop ZIP includes it at `licenses/Tart.txt`. See the `licenses/` directory in the guest ZIP for third-party notices.

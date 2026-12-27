@@ -1,6 +1,6 @@
 # Screen Reader Lab for desktop
 
-Test websites in Safari with VoiceOver in a local macOS virtual machine. Use an Apple silicon Mac running macOS 26 or later and [install Tart](https://tart.run/quick-start/) on the host. This plugin includes the guest tools and local setup scripts. You can run local tests without an AccessLint account.
+Test websites in Safari with VoiceOver in a local macOS virtual machine. Use an Apple silicon Mac running macOS 26 or later. This ZIP includes a private copy of Tart 2.43.0, the template recipe and the guest tools. You can run local tests without a separate Tart installation or an AccessLint account.
 
 ## Local setup
 
@@ -11,9 +11,11 @@ Ask “Set up the local Screen Reader Lab plugin on this Mac and check the Voice
 ./scripts/screen-reader-lab local doctor
 ```
 
-On first use, setup downloads about 27 GB of macOS Tahoe and builds `screen-reader-lab-local-template` with the bundled guest ZIP. Follow the prompts **inside the virtual Mac** to allow the observer to control VoiceOver, use Accessibility and read the cursor through AppleScript. The [setup skill](skills/setup/SKILL.md) walks you through these approvals. Never enter your host Mac’s password in the guest.
+Setup reuses the unpaired `lab-local` VM or creates it from `screen-reader-lab-local-template`. If both are missing, setup automatically builds the template with the bundled guest ZIP. The first build downloads about 27 GB of macOS Tahoe and creates a 50 GB virtual disk.
 
-Setup creates an unpaired VM named `lab-local` from the template. The launcher disables clipboard sharing and audio passthrough when starting the VM. On a blank desktop, open a Finder window so VoiceOver has an item to read. The doctor command should print “The observer can read the VoiceOver cursor.” Only **Watch live** requests Screen Recording. Reconnect the plugin once the VM is running if your assistant cannot see the tools.
+The launcher disables clipboard sharing and audio passthrough when starting the VM. Follow the prompts **inside the virtual Mac** to allow the observer to control VoiceOver, use Accessibility and read the cursor through AppleScript. The [setup skill](skills/setup/SKILL.md) walks you through these approvals. Never enter your host Mac’s password in the guest.
+
+On a blank desktop, setup and `local doctor` select VoiceOver Utility in Finder so VoiceOver has an item to read. The doctor command should print “The observer can read the VoiceOver cursor.” It requests no permissions. Reconnect the plugin once the VM is running if your assistant cannot see the tools.
 
 ## Run a test
 
@@ -31,4 +33,4 @@ After verified session cleanup, run `./scripts/screen-reader-lab local stop`. Us
 
 ## Licensing
 
-AccessLint’s code is MIT licensed. The guest archive in `guest/` contains the license and third-party notices under `licenses/`.
+AccessLint’s code is MIT licensed. See [the Tart license](licenses/Tart.txt) for the bundled copy of Tart. The guest archive in `guest/` contains the license and third-party notices under `licenses/`.
