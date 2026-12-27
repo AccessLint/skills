@@ -46,7 +46,7 @@ Confirm the repository and URL before each launch. Tests use the repository owne
 
 > Use Screen Reader Lab on a temporary Mac in OWNER/REPO to open https://example.com/ with VoiceOver. Read the current item, move forward once and tell me what changed. Close the session and confirm cleanup.
 
-**For local sites or text entry**, install [Tart](https://tart.run/quick-start/) and the [local plugin](plugins/screen-reader-lab/README.md#install-from-the-accesslint-marketplace) for Codex or Claude Code on an Apple silicon Mac running macOS 26 or later. [Local setup](plugins/screen-reader-lab/README.md#local-setup) prepares the `lab-local` VM and walks you through VoiceOver permissions inside it. Only **Watch live** requests Screen Recording. You can [forward a development server](plugins/screen-reader-lab/README.md#test-a-local-development-server) and test without an AccessLint account.
+**For local sites or text entry**, install the [local plugin](plugins/screen-reader-lab/README.md#install-from-the-accesslint-marketplace) for Codex or Claude Code on an Apple silicon Mac running macOS 26 or later. The plugin provides its own copy of Tart. [Local setup](plugins/screen-reader-lab/README.md#local-setup) creates or reuses the `lab-local` VM and walks you through VoiceOver permissions inside it. Only **Watch live** requests Screen Recording. You can [forward a development server](plugins/screen-reader-lab/README.md#test-a-local-development-server) and test without an AccessLint account.
 
 To use your Mac from another device, [pair a separate Tart VM with AccessLint](plugins/screen-reader-lab/README.md#pair-a-tart-vm-with-accesslint).
 

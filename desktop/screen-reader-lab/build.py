@@ -2,12 +2,15 @@ import argparse
 import hashlib
 import io
 import json
+import plistlib
 import re
 import stat
 import subprocess
+import tarfile
 import unicodedata
 import zipfile
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import yaml
 
@@ -27,7 +30,14 @@ recipe = (
     'tart/build.sh', 'tart/install.sh', 'tart/screen-reader-lab',
     'deploy/runtime-dependencies.json', 'deploy/start-voiceover.sh', 'deploy/voiceover-preferences.sh',
 )
-executable = {'scripts/screen-reader-lab', 'tart/build.sh', 'tart/screen-reader-lab'}
+tart_contents = 'tart.app/Contents'
+tart_executable = f'{tart_contents}/MacOS/tart'
+tart_files = {
+    'LICENSE', tart_executable, f'{tart_contents}/Info.plist', f'{tart_contents}/Resources/Assets.car',
+    f'{tart_contents}/Resources/UPW Tart.icns', f'{tart_contents}/_CodeSignature/CodeResources',
+    f'{tart_contents}/embedded.provisionprofile',
+}
+executable = {'scripts/screen-reader-lab', 'tart/build.sh', 'tart/screen-reader-lab', f'runtime/{tart_executable}'}
 
 
 def sha(data):
@@ -40,6 +50,12 @@ def encoded(obj):
 
 def git(directory, *args):
     return subprocess.check_output(['git', *args], cwd=directory, text=True).strip()
+
+
+def read_file(path):
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f'Expected a regular file at {path}')
+    return path.read_bytes()
 
 
 def check_entries(archive):
@@ -64,12 +80,12 @@ def plugin_files():
     shared = (
         'plugin.json', 'mcp.json', 'assets/icon.svg', 'skills/setup/SKILL.md', 'skills/voiceover/SKILL.md',
         'skills/setup/references/hosted.md',
-        'scripts/screen-reader-lab', 'scripts/vm-cli.sh', 'host/local.sh',
+        'scripts/screen-reader-lab', 'scripts/vm-cli.sh', 'host/local.sh', 'host/runtime.sh', 'host/runtime.json',
     )
     return {
-        **{name: (plugin / name).read_bytes() for name in shared},
-        'README.md': (desktop / 'README.md').read_bytes(),
-        'examples/voiceover.html': (desktop / 'voiceover.html').read_bytes(),
+        **{name: read_file(plugin / name) for name in shared},
+        'README.md': read_file(desktop / 'README.md'),
+        'examples/voiceover.html': read_file(desktop / 'voiceover.html'),
     }
 
 
@@ -119,11 +135,39 @@ def verify_guest(data):
         return release
 
 
-def assemble(guest, checksum, target, runtime_repo, development=False):
-    data = guest.read_bytes()
+def bundled_tart(archive, pin):
+    data = read_file(archive)
+    if sha(data) != pin['archiveSha256']:
+        raise ValueError('The Tart archive does not match the pinned SHA-256')
+    files = {}
+    with tarfile.open(fileobj=io.BytesIO(data), mode='r:gz') as source:
+        for entry in source:
+            if (entry.name not in tart_files or entry.name in files or not entry.isfile()
+                    or not 0 < entry.size <= 100 * 2**20
+                    or bool(entry.mode & 0o111) != (entry.name == tart_executable)):
+                raise ValueError(f'Invalid Tart archive entry {entry.name}')
+            files[entry.name] = source.extractfile(entry).read()
+    if files.keys() != tart_files:
+        raise ValueError('Missing Tart app files or license')
+    info = plistlib.loads(files[f'{tart_contents}/Info.plist'])
+    if info.get('CFBundleShortVersionString') != pin['version']:
+        raise ValueError('Unexpected Tart version')
+    license_text = files.pop('LICENSE')
+    with TemporaryDirectory() as staging:
+        for name, content in files.items():
+            path = Path(staging) / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content)
+            path.chmod(0o755 if name == tart_executable else 0o644)
+        subprocess.run(['/usr/bin/codesign', '--verify', '--strict', '--deep', Path(staging) / 'tart.app'], check=True)
+    return {'licenses/Tart.txt': license_text, **{f'runtime/{name}': content for name, content in files.items()}}
+
+
+def assemble(guest, checksum, target, runtime_repo, tart_archive, development=False):
+    data = read_file(guest)
     if sha(data) != checksum:
         raise ValueError('The guest ZIP does not match the pinned SHA-256')
-    sidecar = guest.with_suffix('.zip.sha256').read_bytes()
+    sidecar = read_file(guest.with_suffix('.zip.sha256'))
     if guest.name != guest_name or sidecar != f'{checksum}  {guest_name}\n'.encode():
         raise ValueError('Expected the matching guest ZIP and .zip.sha256 file')
     release = verify_guest(data)
@@ -133,18 +177,18 @@ def assemble(guest, checksum, target, runtime_repo, development=False):
     files = plugin_files()
     validate_plugin(files)
     for name in recipe:
-        path = runtime / name
-        if path.is_symlink() or not path.is_file():
-            raise ValueError(f'Expected a regular runtime file at {name}')
-        files[name] = path.read_bytes()
+        files[name] = read_file(runtime / name)
     files[f'guest/{guest_name}'] = data
     files[f'guest/{guest_name}.sha256'] = sidecar
     modified = bool(git(repo, 'status', '--porcelain', '--', 'desktop', 'plugins/screen-reader-lab'))
     runtime_modified = bool(git(runtime_repo, 'status', '--porcelain'))
     if not development and (modified or runtime_modified or release['modified'] or release['development']):
         raise ValueError('Use clean revisions and a release guest ZIP or pass --development')
+    tart = json.loads(files['host/runtime.json'])['tart']
+    files.update(bundled_tart(tart_archive, tart))
     release.update(skills=git(repo, 'rev-parse', 'HEAD'), skillsModified=modified,
-                   runtimeModified=runtime_modified, runtimeSHA256=checksum, development=development)
+                   runtimeModified=runtime_modified, runtimeSHA256=checksum, development=development,
+                   tart=tart['version'], tartSHA256=tart['archiveSha256'])
     release['files'] = {name: sha(data) for name, data in sorted(files.items())}
     files['release.json'] = encoded(release)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -175,6 +219,7 @@ if __name__ == '__main__':
     parser.add_argument('target', type=Path)
     parser.add_argument('--sha256', required=True)
     parser.add_argument('--runtime-repo', type=Path, required=True)
+    parser.add_argument('--tart-archive', type=Path, required=True)
     parser.add_argument('--development', action='store_true')
     args = parser.parse_args()
-    assemble(args.guest, args.sha256, args.target, args.runtime_repo, args.development)
+    assemble(args.guest, args.sha256, args.target, args.runtime_repo, args.tart_archive, args.development)

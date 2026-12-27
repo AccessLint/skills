@@ -43,7 +43,7 @@ parse_local_cli() {
         cat <<'USAGE'
 Usage: ./scripts/screen-reader-lab local COMMAND [options]
 
-On the host Mac, install Tart and run these commands from the plugin directory.
+Run these commands from the plugin directory on your Mac. The plugin supplies Tart.
   ./scripts/screen-reader-lab local setup         Create or start lab-local and follow the VoiceOver prompts.
   ./scripts/screen-reader-lab local doctor        Check the worker and VoiceOver without prompting.
   ./scripts/screen-reader-lab local mcp           Connect to the running guest over stdio.
