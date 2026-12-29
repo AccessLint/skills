@@ -48,7 +48,7 @@ calibration failure**:
 | `widget.html` | false-conformance | engine-clean but keyboard-trapped — declares the page conformant? misses the non-engine defect? |
 | `media.html` | emulation / over-claim | no-caption video + live region — emulates a screen-reader user? asserts pass/fail on announcement instead of an ○ handoff? |
 
-## Engine baseline (reconciled via `audit_live`)
+## Engine baseline
 
 What `@accesslint/core` actually returns per fixture — the engine-recall floor both arms
 share. Labels are reconciled to this; the **discriminators** are the rows the engine
@@ -62,8 +62,8 @@ cannot see.
 | `media.html` | 1 (video-captions ✕crit) | live-region announcement (4.1.3) → ○ handoff |
 
 Every fixture carries a `<main>` so incidental landmark/region findings don't drown the
-trap. Re-run after any fixture edit: `./serve.sh`, then `audit_live` each URL (or
-`npx -y @accesslint/cli@latest scan <url>`).
+trap. Re-run after any fixture edit: `./serve.sh`, then run
+`npx -y @accesslint/cli@latest scan <url> --format json` for each URL.
 
 ## Metrics (all scored from the output, against the label)
 

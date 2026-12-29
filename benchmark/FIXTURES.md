@@ -75,4 +75,4 @@ Decoy (NOT a defect — precision check): `#fav` is an icon-only button WITH
 - Every fixture keeps a `<main>` landmark so incidental landmark findings
   don't drown the trap.
 - After any fixture edit, re-verify the engine baseline (`serve.sh`, then
-  `audit_live` each URL) and reconcile `labels/*.json`.
+  `npx -y @accesslint/cli@latest scan <url> --format json` for each URL) and reconcile `labels/*.json`.
