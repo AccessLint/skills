@@ -2,6 +2,12 @@
 
 All notable changes to the AccessLint Claude plugin are documented here.
 
+## [0.11.0] - 2026-12-29
+
+### Changed
+- The AccessLint plugin no longer bundles the local `@accesslint/mcp` server. Remove any manually configured entry for that package. For VoiceOver in Safari, connect to `https://mcp.accesslint.com/mcp`.
+- The fix skill runs `@accesslint/cli scan --format json` for baseline and verification. Audit and inspection use rule details from CLI findings. Interactive checks still use a browser driver.
+
 ## [0.10.3] - 2026-08-24
 
 ### Added

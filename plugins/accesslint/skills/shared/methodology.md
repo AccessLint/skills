@@ -89,7 +89,7 @@ One sampled page failing an SC fails it for the scope at that level; don't avera
 
 ## High-risk patterns
 
-For drag-and-drop, rich-text editors, tree views, data grids, custom comboboxes or menus, carousels, and toast or live-region-heavy UIs, heuristic checks are unreliable. Name the APG pattern, state the keyboard and ARIA contract it owes, verify what you can (●/◐), and hand off the rest as ○ with the AT steps to run. Use `explain_rule` for engine rules and the [APG](https://www.w3.org/WAI/ARIA/apg/) for widget contracts.
+For drag-and-drop, rich-text editors, tree views, data grids, custom comboboxes or menus, carousels, and toast or live-region-heavy UIs, heuristic checks are unreliable. Name the APG pattern, state the keyboard and ARIA contract it owes, verify what you can (●/◐), and hand off the rest as ○ with the AT steps to run. Use the CLI JSON finding’s description and WCAG criteria for engine rules and the [APG](https://www.w3.org/WAI/ARIA/apg/) for widget contracts.
 
 ## Grounding and honesty
 

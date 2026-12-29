@@ -2,7 +2,7 @@
 name: accessibility-audit
 description: "Whole site or product — a full web accessibility (a11y) audit against WCAG 2.2, following the WCAG-EM methodology. Defines scope, samples representative pages and flows, runs the automated tier (`accessibility-scan`) and the hands-on manual tier (`accessibility-inspect`), and produces one conformance report. Grades each finding by severity and evidence basis, and states per-criterion conformance as pass, fail, or undetermined (needs a human). Use it for 'audit my site for accessibility', 'is this product accessible', 'a11y audit', 'WCAG or Section 508 conformance report', or any multi-page assessment. Assesses; does not fix (use `accessibility-fix`) or diff (use `accessibility-diff`). For a single page use `accessibility-scan`; for hands-on keyboard and screen-reader checks use `accessibility-inspect`."
 argument-hint: "[target|url] [--level AA|AAA] [--selector <css>]"
-allowed-tools: Read, Glob, Grep, Bash, Skill, Task, mcp__plugin_accesslint_accesslint__list_rules, mcp__plugin_accesslint_accesslint__explain_rule
+allowed-tools: Read, Glob, Grep, Bash, Skill, Task
 ---
 
 This is a full WCAG 2.2 accessibility audit using WCAG-EM. It defines scope, samples representative pages and flows, runs both evaluation tiers, and produces one conformance report:
@@ -82,4 +82,4 @@ WCAG 2.2 Level AA · WCAG-EM · <N> pages/states sampled
 - Conformance is per SC across the whole sample. Don't average failures away.
 - Two browsers can drift selectors; prefer a shared browser for ●-precision, otherwise note that dedup is best-effort.
 - State what wasn't covered (pages outside the sample, ○ criteria). Omitting it reads as "all clear".
-- Use `list_rules` and `explain_rule` for engine-rule metadata.
+- Use the CLI JSON fields `ruleId`, `description`, `wcag` and `level` for engine-rule metadata.

@@ -32,9 +32,11 @@ claude plugin install accesslint@accesslint
 | [`accessibility-fix`](plugins/accesslint/skills/accessibility-fix/SKILL.md) | Fix reported issues and rerun the checks. |
 | [`accessibility-diff`](plugins/accesslint/skills/accessibility-diff/SKILL.md) | See which issues a change introduced or resolved. |
 
-For other agents, install these five accessibility skills with `npx skills@latest add AccessLint/skills --skill 'accessibility-*'`. Configure the required MCP servers separately.
+For other agents, install these five accessibility skills with `npx skills@latest add AccessLint/skills --skill 'accessibility-*'`.
 
-The plugin runs [`@accesslint/mcp`](plugins/accesslint/.mcp.json) locally using Node.js and `npx`. For interactive checks, connect a browser MCP server such as Chrome DevTools. The [evaluation guide](plugins/accesslint/skills/shared/methodology.md) explains which findings need human review.
+The plugin uses the [AccessLint CLI](https://github.com/AccessLint/accesslint/tree/main/cli) through Node.js and `npx` for local checks. If you added `@accesslint/mcp` manually, remove that entry from your MCP client. The plugin no longer starts a local MCP server.
+
+For VoiceOver in Safari, add `https://mcp.accesslint.com/mcp` to your assistant and [connect your AccessLint workspace](https://app.accesslint.com/settings/voiceover_workers/chat). For interactive checks, connect a browser MCP server such as Chrome DevTools. The [evaluation guide](plugins/accesslint/skills/shared/methodology.md) explains which findings need human review.
 
 ## Screen Reader Lab
 
